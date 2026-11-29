@@ -121,11 +121,21 @@ func newHTTPSnapshot(proxy proxyPolicy, timeout time.Duration, old *httpSnapshot
 			transport.Proxy = http.ProxyURL(parsed)
 		}
 	}
-	return &httpSnapshot{client: restyFor(transport, timeout), transport: transport, proxy: proxy, timeout: timeout}
+	var jar http.CookieJar
+	if old != nil {
+		jar = old.client.GetClient().Jar
+	}
+	return &httpSnapshot{client: restyFor(transport, timeout, jar), transport: transport, proxy: proxy, timeout: timeout}
 }
 
-func restyFor(transport *http.Transport, timeout time.Duration) *resty.Client {
-	return resty.NewWithClient(&http.Client{Transport: transport, Timeout: timeout}).
+func restyFor(transport *http.Transport, timeout time.Duration, jar http.CookieJar) *resty.Client {
+	client := resty.New()
+	// Preserve the library's prior cookie behavior across configuration snapshots.
+	// Cookie jars created by Resty support concurrent use.
+	if jar != nil {
+		client.GetClient().Jar = jar
+	}
+	return client.SetTransport(transport).SetTimeout(timeout).
 		SetRetryCount(3).
 		SetRetryWaitTime(time.Second).
 		SetRetryMaxWaitTime(10*time.Second).
@@ -205,7 +215,7 @@ func scopedGetter(timeout time.Duration) func(string, map[string]string) (*resty
 		}
 	}
 	s := defaultHTTP.Load()
-	c := restyFor(s.transport, timeout)
+	c := restyFor(s.transport, timeout, s.client.GetClient().Jar)
 	return func(endpoint string, params map[string]string) (*resty.Response, error) {
 		return checkHTTPResponse(c.R().SetQueryParams(params).Get(endpoint))
 	}

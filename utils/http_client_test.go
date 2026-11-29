@@ -3,15 +3,15 @@ package utils
 import (
 	"context"
 	"errors"
-
 	"fmt"
-	"github.com/go-resty/resty/v2"
-	"github.com/tidwall/gjson"
 	"net/http"
 	"net/http/httptest"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/go-resty/resty/v2"
+	"github.com/tidwall/gjson"
 )
 
 func preserveHTTPSettings(t *testing.T) {
@@ -162,5 +162,37 @@ func TestMaintenanceProxyScopesAndIndependentClients(t *testing.T) {
 	cancel()
 	if _, err := GetWithContext(ctx, p1.URL, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("cancel error=%v", err)
+	}
+}
+
+func TestMaintenanceHTTPSnapshotRetainsCookies(t *testing.T) {
+	preserveHTTPSettings(t)
+	SetGlobalProxy("")
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/set" {
+			http.SetCookie(w, &http.Cookie{Name: "fixture", Value: "yes", Path: "/"})
+			return
+		}
+		if c, e := r.Cookie("fixture"); e == nil {
+			fmt.Fprint(w, c.Value)
+		}
+	}))
+	defer upstream.Close()
+	if _, err := Get(upstream.URL+"/set", nil); err != nil {
+		t.Fatal(err)
+	}
+	SetTimeout(17 * time.Second)
+	if body, err := GetText(upstream.URL+"/read", nil); err != nil || body != "yes" {
+		t.Fatalf("new snapshot: %q %v", body, err)
+	}
+	if resp, err := scopedGetter(time.Second)(upstream.URL+"/read", nil); err != nil || resp.String() != "yes" {
+		t.Fatalf("scoped snapshot: %v %v", resp, err)
+	}
+	isolated, err := NewHTTPClient(HTTPClientOptions{DisableProxy: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp, err := isolated.R().Get(upstream.URL + "/read"); err != nil || resp.String() != "" {
+		t.Fatalf("cookies leaked to isolated client: %v %v", resp, err)
 	}
 }

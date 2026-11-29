@@ -17,6 +17,6 @@
 
 内置客户端的 `SetProxy`、`SetGlobalProxy` 和 `SetTimeout` 可与请求并发使用。调整配置后，新请求采用新配置，已开始的请求继续使用原设置。旧分页函数的超时只用于该次分页，不会重设全局超时。
 
-`WithProxy` 仍是进程全局的临时覆盖，不是 goroutine 隔离。并发任务需要不同配置时，使用 `utils.NewHTTPClient(utils.HTTPClientOptions{...})` 创建自己的客户端。返回的 Resty 客户端请在并发使用前配置完成。
+`WithProxy` 仍是进程全局的临时覆盖，不是 goroutine 隔离。并发任务需要不同配置时，使用 `utils.NewHTTPClient(utils.HTTPClientOptions{...})` 创建自己的客户端。返回的 Resty 客户端请在并发使用前配置完成。它用于调用方自行发起的 HTTP 请求；现有包级数据函数不会自动使用它。
 
 旧的 `utils.HTTPClient` 指针仅保留为启动时的自定义客户端入口。不要在请求进行时直接替换或修改它；全局配置函数不会改写自定义客户端。
