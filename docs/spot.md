@@ -1,281 +1,160 @@
-# spot 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 7 个接口
+# spot
+
+[API 索引](README.md) · [Go 源码](../spot) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [SpotGoldenBenchmarkSge](#spotgoldenbenchmarksge)
-- [SpotHistSge](#spothistsge)
-- [SpotPriceQh](#spotpriceqh)
-- [SpotPriceTableQh](#spotpricetableqh)
-- [SpotQuotationsSge](#spotquotationssge)
-- [SpotSilverBenchmarkSge](#spotsilverbenchmarksge)
-- [SpotSymbolTableSge](#spotsymboltablesge)
+- [`SpotGoldenBenchmarkSge`](#spotgoldenbenchmarksge)
+- [`SpotHistSge`](#spothistsge)
+- [`SpotPriceQh`](#spotpriceqh)
+- [`SpotPriceTableQh`](#spotpricetableqh)
+- [`SpotQuotationsSge`](#spotquotationssge)
+- [`SpotSilverBenchmarkSge`](#spotsilverbenchmarksge)
+- [`SpotSymbolTableSge`](#spotsymboltablesge)
 
----
+<a id="spotgoldenbenchmarksge"></a>
 
 ## SpotGoldenBenchmarkSge
 
-**描述**: SpotGoldenBenchmarkSge 获取上海黄金交易所-数据资讯-上海金基准价-历史数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/spot"
-)
-
-func main() {
-	data, err := spot.SpotGoldenBenchmarkSge()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func SpotGoldenBenchmarkSge() ([]SgeBenchmarkItem, error)
 ```
 
+SpotGoldenBenchmarkSge 获取上海黄金交易所-数据资讯-上海金基准价-历史数据
 
----
+目标地址: [https://www.sge.com.cn/sjzx/jzj](https://www.sge.com.cn/sjzx/jzj)
+
+返回:
+
+  - \[]SgeBenchmarkItem: 上海金基准价数据列表
+  - error: 错误信息
+
+[源码](../spot/spot_sge.go)
+
+<a id="spothistsge"></a>
 
 ## SpotHistSge
 
-**描述**: SpotHistSge 获取上海黄金交易所-数据资讯-行情走势-历史数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/spot"
-)
-
-func main() {
-	data, err := spot.SpotHistSge("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func SpotHistSge(symbol string) ([]SgeHistItem, error)
 ```
 
+SpotHistSge 获取上海黄金交易所-数据资讯-行情走势-历史数据
 
----
+目标地址: [https://www.sge.com.cn/sjzx/mrhq](https://www.sge.com.cn/sjzx/mrhq)
+
+参数:
+
+  - symbol: 品种代码，如 "Au99.99"，可通过 SpotSymbolTableSge() 获取品种表
+
+返回:
+
+  - \[]SgeHistItem: 历史数据列表
+  - error: 错误信息
+
+[源码](../spot/spot_sge.go)
+
+<a id="spotpriceqh"></a>
 
 ## SpotPriceQh
 
-**描述**: SpotPriceQh 获取99期货-数据-期现-现货走势
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/spot"
-)
-
-func main() {
-	data, err := spot.SpotPriceQh("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func SpotPriceQh(symbol string) ([]SpotPriceItem, error)
 ```
 
+SpotPriceQh 获取99期货-数据-期现-现货走势
 
----
+目标地址: [https://www.99qh.com/data/spotTrend](https://www.99qh.com/data/spotTrend)
+
+参数:
+
+  - symbol: 品种名称，如 "螺纹钢"，可通过 SpotPriceTableQh() 获取品种表
+
+返回:
+
+  - \[]SpotPriceItem: 现货价格数据列表
+  - error: 错误信息
+
+[源码](../spot/spot_qh.go)
+
+<a id="spotpricetableqh"></a>
 
 ## SpotPriceTableQh
 
-**描述**: SpotPriceTableQh 获取99期货现货品种表
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/spot"
-)
-
-func main() {
-	data, err := spot.SpotPriceTableQh()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func SpotPriceTableQh() ([]SpotSymbolItem, error)
 ```
 
+SpotPriceTableQh 获取99期货现货品种表
 
----
+目标地址: [https://www.99qh.com/data/spotTrend](https://www.99qh.com/data/spotTrend)
+
+返回:
+
+  - \[]SpotSymbolItem: 品种列表
+  - error: 错误信息
+
+[源码](../spot/spot_qh.go)
+
+<a id="spotquotationssge"></a>
 
 ## SpotQuotationsSge
 
-**描述**: SpotQuotationsSge 获取上海黄金交易所-数据资讯-行情走势-实时数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/spot"
-)
-
-func main() {
-	data, err := spot.SpotQuotationsSge("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func SpotQuotationsSge(symbol string) ([]SgeQuotationItem, error)
 ```
 
+SpotQuotationsSge 获取上海黄金交易所-数据资讯-行情走势-实时数据
 
----
+目标地址: [https://www.sge.com.cn/](https://www.sge.com.cn/)
+
+参数:
+
+  - symbol: 品种代码，如 "Au99.99"，可通过 SpotSymbolTableSge() 获取品种表
+
+返回:
+
+  - \[]SgeQuotationItem: 实时行情数据列表
+  - error: 错误信息
+
+[源码](../spot/spot_sge.go)
+
+<a id="spotsilverbenchmarksge"></a>
 
 ## SpotSilverBenchmarkSge
 
-**描述**: SpotSilverBenchmarkSge 获取上海黄金交易所-数据资讯-上海银基准价-历史数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/spot"
-)
-
-func main() {
-	data, err := spot.SpotSilverBenchmarkSge()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func SpotSilverBenchmarkSge() ([]SgeBenchmarkItem, error)
 ```
 
+SpotSilverBenchmarkSge 获取上海黄金交易所-数据资讯-上海银基准价-历史数据
 
----
+目标地址: [https://www.sge.com.cn/sjzx/shyjzj](https://www.sge.com.cn/sjzx/shyjzj)
+
+返回:
+
+  - \[]SgeBenchmarkItem: 上海银基准价数据列表
+  - error: 错误信息
+
+[源码](../spot/spot_sge.go)
+
+<a id="spotsymboltablesge"></a>
 
 ## SpotSymbolTableSge
 
-**描述**: SpotSymbolTableSge 获取上海黄金交易所品种表
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/spot"
-)
-
-func main() {
-	data, err := spot.SpotSymbolTableSge()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func SpotSymbolTableSge() ([]SgeSymbolItem, error)
 ```
 
+SpotSymbolTableSge 获取上海黄金交易所品种表
 
----
+目标地址: [https://www.sge.com.cn/sjzx/mrhq](https://www.sge.com.cn/sjzx/mrhq)
 
+返回:
+
+  - \[]SgeSymbolItem: 品种列表
+  - error: 错误信息
+
+[源码](../spot/spot_sge.go)

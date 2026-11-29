@@ -1,214 +1,131 @@
-# qhkc 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 5 个接口
+# qhkc
+
+[API 索引](README.md) · [Go 源码](../qhkc) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [GetProClient](#getproclient)
-- [IndexInfo](#indexinfo)
-- [IndexKline](#indexkline)
-- [IndexMember](#indexmember)
-- [IndexWeights](#indexweights)
+- [`GetProClient`](#getproclient)
+- [`IndexInfo`](#indexinfo)
+- [`IndexKline`](#indexkline)
+- [`IndexMember`](#indexmember)
+- [`IndexWeights`](#indexweights)
 
----
+<a id="getproclient"></a>
 
 ## GetProClient
 
-**描述**: GetProClient 获取奇货可查API客户端
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| token | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/qhkc"
-)
-
-func main() {
-	data, err := qhkc.GetProClient("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func GetProClient(token string) (*pro.DataApi, error)
 ```
 
+GetProClient 获取奇货可查API客户端
 
----
+参数:
+
+  - token: API token
+
+返回:
+
+  - \*pro.DataApi: 数据API客户端
+  - error: 错误信息
+
+[源码](../qhkc/qhkc_index.go)
+
+<a id="indexinfo"></a>
 
 ## IndexInfo
 
-**描述**: IndexInfo 获取指数信息
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| client | *pro.DataApi | - |
-| indexID | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/qhkc"
-)
-
-func main() {
-	data, err := qhkc.IndexInfo(nil, "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func IndexInfo(client *pro.DataApi, indexID string) ([]map[string]interface{}, error)
 ```
 
+IndexInfo 获取指数信息
 
----
+通过奇货可查API获取指数信息
+
+参数:
+
+  - client: 奇货可查API客户端
+  - indexID: 指数ID
+
+返回:
+
+  - \[]map\[string]interface{}: 指数信息数据
+  - error: 错误信息
+
+[源码](../qhkc/qhkc_index.go)
+
+<a id="indexkline"></a>
 
 ## IndexKline
 
-**描述**: IndexKline 获取指数行情数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| client | *pro.DataApi | - |
-| indexID | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/qhkc"
-)
-
-func main() {
-	data, err := qhkc.IndexKline(nil, "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func IndexKline(client *pro.DataApi, indexID string) ([]map[string]interface{}, error)
 ```
 
+IndexKline 获取指数行情数据
 
----
+通过奇货可查API获取指数行情数据
+
+参数:
+
+  - client: 奇货可查API客户端
+  - indexID: 指数ID
+
+返回:
+
+  - \[]map\[string]interface{}: 指数行情数据
+  - error: 错误信息
+
+[源码](../qhkc/qhkc_index.go)
+
+<a id="indexmember"></a>
 
 ## IndexMember
 
-**描述**: IndexMember 获取指数沉淀资金数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| client | *pro.DataApi | - |
-| indexID | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/qhkc"
-)
-
-func main() {
-	data, err := qhkc.IndexMember(nil, "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func IndexMember(client *pro.DataApi, indexID string) ([]map[string]interface{}, error)
 ```
 
+IndexMember 获取指数沉淀资金数据
 
----
+通过奇货可查API获取指数沉淀资金数据
+
+参数:
+
+  - client: 奇货可查API客户端
+  - indexID: 指数ID
+
+返回:
+
+  - \[]map\[string]interface{}: 指数沉淀资金数据
+  - error: 错误信息
+
+[源码](../qhkc/qhkc_index.go)
+
+<a id="indexweights"></a>
 
 ## IndexWeights
 
-**描述**: IndexWeights 获取指数权重数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| client | *pro.DataApi | - |
-| indexID | string | - |
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/qhkc"
-)
-
-func main() {
-	data, err := qhkc.IndexWeights(nil, "", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func IndexWeights(client *pro.DataApi, indexID, date string) ([]map[string]interface{}, error)
 ```
 
+IndexWeights 获取指数权重数据
 
----
+通过奇货可查API获取指数权重数据
 
+参数:
+
+  - client: 奇货可查API客户端
+  - indexID: 指数ID
+  - date: 日期，格式 "2018-08-08"
+
+返回:
+
+  - \[]map\[string]interface{}: 指数权重数据
+  - error: 错误信息
+
+[源码](../qhkc/qhkc_index.go)

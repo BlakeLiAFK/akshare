@@ -1,134 +1,80 @@
-# cal 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 3 个接口
+# cal
+
+[API 索引](README.md) · [Go 源码](../cal) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [RVFromFuturesZhMinuteSina](#rvfromfutureszhminutesina)
-- [RVFromStockZhAHistMinEM](#rvfromstockzhahistminem)
-- [VolatilityYZRV](#volatilityyzrv)
+- [`RVFromFuturesZhMinuteSina`](#rvfromfutureszhminutesina)
+- [`RVFromStockZhAHistMinEM`](#rvfromstockzhahistminem)
+- [`VolatilityYZRV`](#volatilityyzrv)
 
----
+<a id="rvfromfutureszhminutesina"></a>
 
 ## RVFromFuturesZhMinuteSina
 
-**描述**: RVFromFuturesZhMinuteSina 从新浪财经获取期货的分钟级历史行情数据并格式化
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/cal"
-)
-
-func main() {
-	data, err := cal.RVFromFuturesZhMinuteSina("000001", "daily")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func RVFromFuturesZhMinuteSina(symbol, period string) (dataframe.DataFrame, error)
 ```
 
+RVFromFuturesZhMinuteSina 从新浪财经获取期货的分钟级历史行情数据并格式化
 
----
+参数:
+
+返回:
+
+  - dataframe.DataFrame: 包含Date(索引),Open,High,Low,Close列的数据
+  - error: 错误信息
+
+数据源: [https://vip.stock.finance.sina.com.cn](https://vip.stock.finance.sina.com.cn)
+
+依赖说明:
+
+[源码](../cal/rv.go)
+
+<a id="rvfromstockzhahistminem"></a>
 
 ## RVFromStockZhAHistMinEM
 
-**描述**: RVFromStockZhAHistMinEM 从东方财富网获取股票的分钟级历史行情数据并格式化
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-| period | string | 周期：daily/weekly/monthly |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/cal"
-)
-
-func main() {
-	data, err := cal.RVFromStockZhAHistMinEM("000001", "20230101", "20230101", "daily", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func RVFromStockZhAHistMinEM(symbol, startDate, endDate, period, adjust string) (dataframe.DataFrame, error)
 ```
 
+RVFromStockZhAHistMinEM 从东方财富网获取股票的分钟级历史行情数据并格式化
 
----
+参数:
+
+返回:
+
+  - dataframe.DataFrame: 包含Date(索引),Open,High,Low,Close列的数据
+  - error: 错误信息
+
+数据源: [https://quote.eastmoney.com](https://quote.eastmoney.com)
+
+依赖说明:
+
+[源码](../cal/rv.go)
+
+<a id="volatilityyzrv"></a>
 
 ## VolatilityYZRV
 
-**描述**: VolatilityYZRV 计算 Yang-Zhang 已实现波动率
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| data | dataframe.DataFrame | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/cal"
-)
-
-func main() {
-	data, err := cal.VolatilityYZRV(nil)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func VolatilityYZRV(data dataframe.DataFrame) (dataframe.DataFrame, error)
 ```
 
+VolatilityYZRV 计算 Yang-Zhang 已实现波动率
 
----
+参数:
 
+返回:
+
+  - dataframe.DataFrame: 包含 date, rv 列的数据
+  - error: 错误信息
+
+理论基础:
+
+公式:
+
+[源码](../cal/rv.go)

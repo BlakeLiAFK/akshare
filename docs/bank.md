@@ -1,169 +1,104 @@
-# bank 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 4 个接口
+# bank
+
+[API 索引](README.md) · [Go 源码](../bank) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [BankFjcfPageUrl](#bankfjcfpageurl)
-- [BankFjcfTableDetail](#bankfjcftabledetail)
-- [BankFjcfTotalNum](#bankfjcftotalnum)
-- [BankFjcfTotalPage](#bankfjcftotalpage)
+- [`BankFjcfPageUrl`](#bankfjcfpageurl)
+- [`BankFjcfTableDetail`](#bankfjcftabledetail)
+- [`BankFjcfTotalNum`](#bankfjcftotalnum)
+- [`BankFjcfTotalPage`](#bankfjcftotalpage)
 
----
+<a id="bankfjcfpageurl"></a>
 
 ## BankFjcfPageUrl
 
-**描述**: BankFjcfPageUrl 获取银保监分局行政处罚的分页数据列表
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| item | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bank"
-)
-
-func main() {
-	data, err := bank.BankFjcfPageUrl("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BankFjcfPageUrl(item string) (dataframe.DataFrame, error)
 ```
 
+BankFjcfPageUrl 获取银保监分局行政处罚的分页数据列表
 
----
+参数:
+
+  - item: 项目类型，可选值："机关"、"本级"、"分局本级"
+
+返回:
+
+  - dataframe.DataFrame: 包含docId、subtitle、publishDate的数据列表
+  - error: 错误信息
+
+数据源: [http://www.cbirc.gov.cn](http://www.cbirc.gov.cn)
+
+[源码](../bank/bank.go)
+
+<a id="bankfjcftabledetail"></a>
 
 ## BankFjcfTableDetail
 
-**描述**: BankFjcfTableDetail 获取银保监分局行政处罚的详细表格数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| url | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bank"
-)
-
-func main() {
-	data, err := bank.BankFjcfTableDetail("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BankFjcfTableDetail(url string) (dataframe.DataFrame, error)
 ```
 
+BankFjcfTableDetail 获取银保监分局行政处罚的详细表格数据
 
----
+参数:
+
+  - url: 文档URL，格式如 "[http://www.cbirc.gov.cn/cn/view/pages/ItemDetail.html?docId=xxxxx](http://www.cbirc.gov.cn/cn/view/pages/ItemDetail.html?docId=xxxxx)"
+
+返回:
+
+  - dataframe.DataFrame: 包含详细处罚信息的DataFrame
+  - error: 错误信息
+
+数据源: [http://www.cbirc.gov.cn](http://www.cbirc.gov.cn)
+
+[源码](../bank/bank.go)
+
+<a id="bankfjcftotalnum"></a>
 
 ## BankFjcfTotalNum
 
-**描述**: BankFjcfTotalNum 获取银保监分局行政处罚的总记录数
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| item | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bank"
-)
-
-func main() {
-	data, err := bank.BankFjcfTotalNum("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BankFjcfTotalNum(item string) (int, error)
 ```
 
+BankFjcfTotalNum 获取银保监分局行政处罚的总记录数
 
----
+参数:
+
+  - item: 项目类型，可选值："机关"、"本级"、"分局本级"
+
+返回:
+
+  - int: 总记录数
+  - error: 错误信息
+
+数据源: [http://www.cbirc.gov.cn](http://www.cbirc.gov.cn)
+
+[源码](../bank/bank.go)
+
+<a id="bankfjcftotalpage"></a>
 
 ## BankFjcfTotalPage
 
-**描述**: BankFjcfTotalPage 计算银保监分局行政处罚的总页数
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| item | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bank"
-)
-
-func main() {
-	data, err := bank.BankFjcfTotalPage("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BankFjcfTotalPage(item string) (int, error)
 ```
 
+BankFjcfTotalPage 计算银保监分局行政处罚的总页数
 
----
+参数:
 
+  - item: 项目类型，可选值："机关"、"本级"、"分局本级"
+
+返回:
+
+  - int: 总页数
+  - error: 错误信息
+
+数据源: [http://www.cbirc.gov.cn](http://www.cbirc.gov.cn)
+
+[源码](../bank/bank.go)

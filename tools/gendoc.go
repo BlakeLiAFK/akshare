@@ -1,340 +1,317 @@
+// Command gendoc generates the Markdown API reference from Go declarations.
 package main
 
 import (
+	"bytes"
+	"errors"
+	"flag"
 	"fmt"
 	"go/ast"
+	"go/doc/comment"
+	"go/format"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 )
 
-// FuncInfo 函数信息
-type FuncInfo struct {
-	Name    string  // 函数名
-	Comment string  // 注释
-	URL     string  // 数据源URL
-	Params  []Param // 参数列表
-	File    string  // 所在文件
+type module struct{ name, description string }
+
+// This list is also the table of contents. New public packages can be added here.
+var modules = []module{
+	{"stock", "股票数据"},
+	{"stock_feature", "股票特色数据"},
+	{"stock_fundamental", "股票基本面"},
+	{"stock_a", "A股数据"},
+	{"fund", "基金数据"},
+	{"qdii", "QDII基金"},
+	{"futures", "期货数据"},
+	{"futures_derivative", "期货衍生"},
+	{"qhkc", "期货会员持仓"},
+	{"qhkc_web", "期货会员持仓(网页版)"},
+	{"bond", "债券数据"},
+	{"reits", "REITs数据"},
+	{"index", "指数数据"},
+	{"option", "期权数据"},
+	{"economic", "宏观经济"},
+	{"pro", "专业数据"},
+	{"interest_rate", "利率数据"},
+	{"forex", "外汇数据"},
+	{"fx", "外汇行情"},
+	{"currency", "货币汇率"},
+	{"crypto", "加密货币"},
+	{"spot", "现货数据"},
+	{"energy", "能源数据"},
+	{"bank", "银行数据"},
+	{"hf", "对冲基金"},
+	{"air", "空气质量"},
+	{"article", "文章资讯"},
+	{"cal", "日历数据"},
+	{"event", "事件数据"},
+	{"fortune", "财富榜单"},
+	{"movie", "电影票房"},
+	{"news", "新闻资讯"},
+	{"nlp", "NLP工具"},
+	{"rate", "利率数据"},
+	{"tool", "工具函数"},
+	{"other", "其他数据"},
 }
 
-// Param 参数信息
-type Param struct {
-	Name string
-	Type string
+var examples = map[string]string{
+	"stock": "examples/docstock/example_test.go",
+	"pro":   "examples/docpro/example_test.go",
 }
 
-// ModuleDoc 模块文档
-type ModuleDoc struct {
-	Name  string
-	Funcs []FuncInfo
+type entry struct {
+	name, signature, file, description string
 }
+
+const generated = "<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->\n\n"
 
 func main() {
-	if len(os.Args) < 2 {
-		fmt.Println("用法: go run gendoc.go <模块目录>")
+	all := flag.Bool("all", false, "generate all API pages and the index")
+	check := flag.Bool("check", false, "verify the generated pages without writing")
+	flag.Parse()
+	if *all && flag.NArg() != 0 || !*all && flag.NArg() != 1 {
+		fmt.Fprintln(os.Stderr, "用法: go run ./tools [-check] (-all | <包目录>)")
+		os.Exit(2)
+	}
+	if err := generate(".", *all, flag.Arg(0), *check); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-
-	moduleDir := os.Args[1]
-	moduleName := filepath.Base(moduleDir)
-
-	// 扫描模块目录
-	funcs, err := scanModule(moduleDir)
-	if err != nil {
-		fmt.Printf("扫描模块失败: %v\n", err)
-		os.Exit(1)
-	}
-
-	// 生成文档
-	doc := generateDoc(moduleName, funcs)
-
-	// 输出到docs目录
-	outputPath := filepath.Join("docs", moduleName+".md")
-	if err := os.WriteFile(outputPath, []byte(doc), 0644); err != nil {
-		fmt.Printf("写入文档失败: %v\n", err)
-		os.Exit(1)
-	}
-
-	fmt.Printf("文档已生成: %s (%d个接口)\n", outputPath, len(funcs))
 }
 
-// scanModule 扫描模块目录下的所有Go文件
-func scanModule(dir string) ([]FuncInfo, error) {
-	var funcs []FuncInfo
-
-	err := filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
+func generate(root string, all bool, single string, check bool) error {
+	selected := modules
+	if !all {
+		name := filepath.Base(filepath.Clean(single))
+		if filepath.Clean(single) != name || name == "." || name == ".." {
+			return fmt.Errorf("包目录必须位于模块根目录: %q", single)
+		}
+		selected = []module{{name: name}}
+	}
+	pages := make(map[string][]byte, len(selected)+1)
+	var index bytes.Buffer
+	if all {
+		fmt.Fprint(&index, generated+"# AKShare-Go API 参考\n\n")
+		fmt.Fprint(&index, "按包查找实际 Go 声明。签名和说明来自源码；列在这里不代表数据源当前可用。\n\n")
+		fmt.Fprint(&index, "[快速开始](../README.md#快速开始) · [维护说明](maintenance.md)\n\n")
+		fmt.Fprintln(&index, "| Go 包 | 说明 |\n| --- | --- |")
+	}
+	for _, m := range selected {
+		entries, err := scan(root, m.name)
 		if err != nil {
 			return err
 		}
-
-		// 只处理.go文件，排除_test.go
-		if !info.IsDir() && strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, "_test.go") {
-			fileFuncs, err := parseFile(path)
-			if err != nil {
-				fmt.Printf("警告: 解析文件 %s 失败: %v\n", path, err)
-				return nil
-			}
-			funcs = append(funcs, fileFuncs...)
+		if len(entries) == 0 {
+			return fmt.Errorf("%s: 没有导出的函数或方法", m.name)
 		}
-
-		return nil
-	})
-
-	// 按函数名排序
-	sort.Slice(funcs, func(i, j int) bool {
-		return funcs[i].Name < funcs[j].Name
-	})
-
-	return funcs, err
+		example, err := exampleSource(root, m.name)
+		if err != nil {
+			return err
+		}
+		pages[m.name+".md"] = render(m.name, entries, example)
+		if all {
+			fmt.Fprintf(&index, "| [%s](%s.md) | %s |\n", m.name, m.name, m.description)
+		}
+	}
+	if all {
+		pages["README.md"] = index.Bytes()
+	}
+	names := make([]string, 0, len(pages))
+	for name := range pages {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	var stale []error
+	for _, name := range names {
+		path := filepath.Join(root, "docs", name)
+		want := pages[name]
+		if check {
+			got, err := os.ReadFile(path)
+			if err != nil || !bytes.Equal(got, want) {
+				stale = append(stale, fmt.Errorf("文档需要重新生成: %s", path))
+			}
+		} else if err := os.WriteFile(path, want, 0644); err != nil {
+			return err
+		}
+	}
+	return errors.Join(stale...)
 }
 
-// parseFile 解析单个Go文件
-func parseFile(filename string) ([]FuncInfo, error) {
-	fset := token.NewFileSet()
-	node, err := parser.ParseFile(fset, filename, nil, parser.ParseComments)
+func scan(root, pkg string) ([]entry, error) {
+	dir := filepath.Join(root, pkg)
+	files, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, err
 	}
-
-	var funcs []FuncInfo
-
-	// 遍历所有声明
-	for _, decl := range node.Decls {
-		funcDecl, ok := decl.(*ast.FuncDecl)
-		if !ok || funcDecl.Name == nil {
+	var out []entry
+	fset := token.NewFileSet()
+	for _, file := range files {
+		name := file.Name()
+		if file.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") ||
+			strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") {
 			continue
 		}
-
-		// 只处理导出函数（首字母大写）
-		if !funcDecl.Name.IsExported() {
-			continue
+		path := filepath.Join(dir, name)
+		src, err := parser.ParseFile(fset, path, nil, parser.ParseComments)
+		if err != nil {
+			return nil, err
 		}
-
-		funcInfo := FuncInfo{
-			Name: funcDecl.Name.Name,
-			File: filename,
+		if src.Name.Name != pkg {
+			return nil, fmt.Errorf("%s: 源码包为 %s，不是 %s", path, src.Name, pkg)
 		}
-
-		// 提取注释
-		if funcDecl.Doc != nil {
-			comment := funcDecl.Doc.Text()
-			funcInfo.Comment, funcInfo.URL = parseComment(comment)
-		}
-
-		// 提取参数
-		if funcDecl.Type.Params != nil {
-			for _, field := range funcDecl.Type.Params.List {
-				paramType := exprToString(field.Type)
-				for _, name := range field.Names {
-					funcInfo.Params = append(funcInfo.Params, Param{
-						Name: name.Name,
-						Type: paramType,
-					})
+		for _, decl := range src.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || !fn.Name.IsExported() {
+				continue
+			}
+			label := fn.Name.Name
+			if fn.Recv != nil {
+				recv := fn.Recv.List[0].Type
+				id := receiverName(recv)
+				if !ast.IsExported(id) {
+					continue
+				}
+				if _, ok := recv.(*ast.StarExpr); ok {
+					label = "(*" + id + ")." + label
+				} else {
+					label = id + "." + label
 				}
 			}
-		}
-
-		funcs = append(funcs, funcInfo)
-	}
-
-	return funcs, nil
-}
-
-// parseComment 解析注释，提取描述和URL
-func parseComment(comment string) (desc, url string) {
-	lines := strings.Split(strings.TrimSpace(comment), "\n")
-
-	for _, line := range lines {
-		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "http://") || strings.HasPrefix(line, "https://") {
-			url = line
-		} else if line != "" && desc == "" {
-			desc = line
+			stub := *fn
+			stub.Body, stub.Doc = nil, nil
+			var sig bytes.Buffer
+			if err := format.Node(&sig, fset, &stub); err != nil {
+				return nil, fmt.Errorf("%s: %w", path, err)
+			}
+			out = append(out, entry{
+				name: label, signature: strings.TrimSpace(sig.String()), file: name, description: description(fn.Doc),
+			})
 		}
 	}
-
-	return
+	slices.SortFunc(out, func(a, b entry) int {
+		if v := strings.Compare(a.name, b.name); v != 0 {
+			return v
+		}
+		return strings.Compare(a.file, b.file)
+	})
+	return out, nil
 }
 
-// exprToString 将AST表达式转换为字符串
-func exprToString(expr ast.Expr) string {
-	switch t := expr.(type) {
+func receiverName(expr ast.Expr) string {
+	switch x := expr.(type) {
 	case *ast.Ident:
-		return t.Name
+		return x.Name
 	case *ast.StarExpr:
-		return "*" + exprToString(t.X)
-	case *ast.ArrayType:
-		return "[]" + exprToString(t.Elt)
-	case *ast.MapType:
-		return "map[" + exprToString(t.Key) + "]" + exprToString(t.Value)
-	case *ast.SelectorExpr:
-		return exprToString(t.X) + "." + t.Sel.Name
-	case *ast.InterfaceType:
-		return "interface{}"
-	default:
-		return "unknown"
+		return receiverName(x.X)
+	case *ast.IndexExpr:
+		return receiverName(x.X)
+	case *ast.IndexListExpr:
+		return receiverName(x.X)
 	}
+	return ""
 }
 
-// generateDoc 生成markdown文档
-func generateDoc(moduleName string, funcs []FuncInfo) string {
-	var sb strings.Builder
-
-	// 文档标题
-	sb.WriteString(fmt.Sprintf("# %s 模块\n\n", moduleName))
-	sb.WriteString(fmt.Sprintf("> 本模块共有 %d 个接口\n\n", len(funcs)))
-
-	// 目录
-	sb.WriteString("## 目录\n\n")
-	for _, f := range funcs {
-		sb.WriteString(fmt.Sprintf("- [%s](#%s)\n", f.Name, strings.ToLower(f.Name)))
+func description(group *ast.CommentGroup) string {
+	if group == nil {
+		return ""
 	}
-	sb.WriteString("\n---\n\n")
-
-	// 每个函数的详细文档
-	for _, f := range funcs {
-		sb.WriteString(generateFuncDoc(f))
-		sb.WriteString("\n---\n\n")
-	}
-
-	return sb.String()
-}
-
-// generateFuncDoc 生成单个函数的文档
-func generateFuncDoc(f FuncInfo) string {
-	var sb strings.Builder
-
-	// 函数名
-	sb.WriteString(fmt.Sprintf("## %s\n\n", f.Name))
-
-	// 描述
-	if f.Comment != "" {
-		sb.WriteString(fmt.Sprintf("**描述**: %s\n\n", f.Comment))
-	}
-
-	// 数据源
-	if f.URL != "" {
-		sb.WriteString(fmt.Sprintf("**数据源**: %s\n\n", f.URL))
-	}
-
-	// 输入参数
-	sb.WriteString("### 输入参数\n\n")
-	if len(f.Params) > 0 {
-		sb.WriteString("| 参数名 | 类型 | 说明 |\n")
-		sb.WriteString("|------|------|------|\n")
-		for _, p := range f.Params {
-			paramDesc := getParamDesc(f.Name, p.Name)
-			sb.WriteString(fmt.Sprintf("| %s | %s | %s |\n", p.Name, p.Type, paramDesc))
+	var parser comment.Parser
+	doc := parser.Parse(group.Text())
+	blocks := doc.Content[:0]
+	for _, b := range doc.Content {
+		// Unverified inline examples live in historical comments. Keep their prose,
+		// but publish runnable examples only from the compile-checked files below.
+		if _, code := b.(*comment.Code); code {
+			continue
 		}
-	} else {
-		sb.WriteString("无参数\n")
-	}
-	sb.WriteString("\n")
-
-	// 输出参数
-	sb.WriteString("### 输出参数\n\n")
-	sb.WriteString("返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：\n\n")
-	sb.WriteString("具体字段请参考示例输出。\n\n")
-
-	// 代码示例
-	sb.WriteString("### 代码示例\n\n")
-	sb.WriteString("```go\n")
-	sb.WriteString("package main\n\n")
-	sb.WriteString("import (\n")
-	sb.WriteString("\t\"fmt\"\n")
-	sb.WriteString(fmt.Sprintf("\t\"github.com/BlakeLiAFK/akshare/%s\"\n", getModuleName(f.File)))
-	sb.WriteString(")\n\n")
-	sb.WriteString("func main() {\n")
-
-	// 生成函数调用
-	callStr := generateFuncCall(f)
-	sb.WriteString(fmt.Sprintf("\tdata, err := %s\n", callStr))
-	sb.WriteString("\tif err != nil {\n")
-	sb.WriteString("\t\tpanic(err)\n")
-	sb.WriteString("\t}\n\n")
-	sb.WriteString("\tfmt.Println(data)\n")
-	sb.WriteString("}\n")
-	sb.WriteString("```\n\n")
-
-	return sb.String()
-}
-
-// getModuleName 从文件路径获取模块名
-func getModuleName(filePath string) string {
-	// 获取文件所在目录
-	dir := filepath.Dir(filePath)
-	// 返回最后一个目录名
-	return filepath.Base(dir)
-}
-
-// generateFuncCall 生成函数调用示例
-func generateFuncCall(f FuncInfo) string {
-	moduleName := getModuleName(f.File)
-
-	if len(f.Params) == 0 {
-		return fmt.Sprintf("%s.%s()", moduleName, f.Name)
-	}
-
-	// 生成参数示例值
-	params := make([]string, 0, len(f.Params))
-	for _, p := range f.Params {
-		params = append(params, getExampleValue(p))
-	}
-
-	return fmt.Sprintf("%s.%s(%s)", moduleName, f.Name, strings.Join(params, ", "))
-}
-
-// getExampleValue 获取参数的示例值
-func getExampleValue(p Param) string {
-	switch p.Type {
-	case "string":
-		// 根据参数名推断示例值
-		switch {
-		case strings.Contains(strings.ToLower(p.Name), "symbol"), strings.Contains(strings.ToLower(p.Name), "code"):
-			return `"000001"`
-		case strings.Contains(strings.ToLower(p.Name), "date"):
-			return `"20230101"`
-		case strings.Contains(strings.ToLower(p.Name), "period"):
-			return `"daily"`
-		case strings.Contains(strings.ToLower(p.Name), "adjust"):
-			return `"qfq"`
-		default:
-			return `""`
+		switch p := b.(type) {
+		case *comment.Heading:
+			if exampleLabel(p.Text) {
+				continue
+			}
+		case *comment.Paragraph:
+			if exampleLabel(p.Text) {
+				continue
+			}
 		}
-	case "int", "int64":
-		return "1"
-	case "float64":
-		return "1.0"
-	case "bool":
-		return "false"
-	default:
-		return "nil"
+		blocks = append(blocks, b)
 	}
+	doc.Content = blocks
+	var printer comment.Printer
+	return strings.TrimSpace(string(printer.Markdown(doc)))
 }
 
-// getParamDesc 获取参数描述
-func getParamDesc(funcName, paramName string) string {
-	paramLower := strings.ToLower(paramName)
-
-	switch {
-	case strings.Contains(paramLower, "symbol"), strings.Contains(paramLower, "code"):
-		return "股票/基金代码"
-	case strings.Contains(paramLower, "start") && strings.Contains(paramLower, "date"):
-		return "开始日期，格式：YYYYMMDD"
-	case strings.Contains(paramLower, "end") && strings.Contains(paramLower, "date"):
-		return "结束日期，格式：YYYYMMDD"
-	case strings.Contains(paramLower, "period"):
-		return "周期：daily/weekly/monthly"
-	case strings.Contains(paramLower, "adjust"):
-		return "复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权)"
-	case strings.Contains(paramLower, "indicator"):
-		return "指标类型"
-	case strings.Contains(paramLower, "date"):
-		return "日期，格式：YYYYMMDD"
-	default:
-		return "-"
+func exampleLabel(text []comment.Text) bool {
+	if len(text) != 1 {
+		return false
 	}
+	plain, ok := text[0].(comment.Plain)
+	if !ok {
+		return false
+	}
+	switch strings.TrimRight(strings.TrimSpace(string(plain)), ":：") {
+	case "示例", "使用示例", "代码示例", "Example":
+		return true
+	}
+	return false
+}
+
+func exampleSource(root, pkg string) (string, error) {
+	path, ok := examples[pkg]
+	if !ok {
+		return "", nil
+	}
+	body, err := fs.ReadFile(os.DirFS(root), path)
+	if err != nil {
+		return "", err
+	}
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, path, body, parser.ParseComments)
+	if err != nil {
+		return "", err
+	}
+	// These files contain exactly one Go Example and its imports.
+	if len(f.Decls) != 2 {
+		return "", fmt.Errorf("%s: expected imports and a single Example", path)
+	}
+	fn, ok := f.Decls[1].(*ast.FuncDecl)
+	if !ok || fn.Name.Name != "Example" || fn.Recv != nil {
+		return "", fmt.Errorf("%s: expected func Example()", path)
+	}
+	f.Name.Name, fn.Name.Name = "main", "main"
+	var out bytes.Buffer
+	if err := format.Node(&out, fset, f); err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(out.String()), nil
+}
+
+func render(pkg string, entries []entry, example string) []byte {
+	var out bytes.Buffer
+	fmt.Fprintf(&out, "%s# %s\n\n[API 索引](README.md) · [Go 源码](../%s) · [维护说明](maintenance.md)\n\n", generated, pkg, pkg)
+	if example != "" {
+		fmt.Fprintf(&out, "## 用法示例\n\n```go\n%s\n```\n\n", example)
+	}
+	fmt.Fprint(&out, "## 目录\n\n")
+	for _, e := range entries {
+		fmt.Fprintf(&out, "- [`%s`](#%s)\n", e.name, anchor(e.name))
+	}
+	for _, e := range entries {
+		fmt.Fprintf(&out, "\n<a id=\"%s\"></a>\n\n## %s\n\n```go\n%s\n```\n\n", anchor(e.name), e.name, e.signature)
+		if e.description != "" {
+			fmt.Fprintf(&out, "%s\n\n", e.description)
+		}
+		fmt.Fprintf(&out, "[源码](../%s/%s)\n", pkg, e.file)
+	}
+	return out.Bytes()
+}
+
+func anchor(name string) string {
+	return strings.ToLower(strings.NewReplacer("(*", "", ")", "", ".", "-").Replace(name))
 }

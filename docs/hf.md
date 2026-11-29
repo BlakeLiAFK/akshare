@@ -1,49 +1,32 @@
-# hf 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 1 个接口
+# hf
+
+[API 索引](README.md) · [Go 源码](../hf) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [HfSp500](#hfsp500)
+- [`HfSp500`](#hfsp500)
 
----
+<a id="hfsp500"></a>
 
 ## HfSp500
 
-**描述**: HfSp500 获取S&P500高频分钟数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| year | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/hf"
-)
-
-func main() {
-	data, err := hf.HfSp500("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func HfSp500(year string) ([]HfSp500Item, error)
 ```
 
+HfSp500 获取S&P500高频分钟数据
 
----
+数据源: [https://github.com/FutureSharks/financial-data](https://github.com/FutureSharks/financial-data)
 
+参数:
+
+  - year: 年份，从2012到2018
+
+返回:
+
+  - \[]HfSp500Item: S&P500分钟数据列表
+  - error: 错误信息
+
+[源码](../hf/hf_sp500.go)

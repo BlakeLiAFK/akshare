@@ -1,254 +1,86 @@
-# nlp 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 6 个接口
+# nlp
+
+[API 索引](README.md) · [Go 源码](../nlp) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [NlpAnswer](#nlpanswer)
-- [NlpOwnthink](#nlpownthink)
-- [NlpOwnthinkAvp](#nlpownthinkavp)
-- [NlpOwnthinkDesc](#nlpownthinkdesc)
-- [NlpOwnthinkEntity](#nlpownthinkentity)
-- [NlpOwnthinkTag](#nlpownthinktag)
+- [`NlpAnswer`](#nlpanswer)
+- [`NlpOwnthink`](#nlpownthink)
+- [`NlpOwnthinkAvp`](#nlpownthinkavp)
+- [`NlpOwnthinkDesc`](#nlpownthinkdesc)
+- [`NlpOwnthinkEntity`](#nlpownthinkentity)
+- [`NlpOwnthinkTag`](#nlpownthinktag)
 
----
+<a id="nlpanswer"></a>
 
 ## NlpAnswer
 
-**描述**: NlpAnswer 智能问答
-
-**数据源**: https://ownthink.com/robot.html
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| question | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/nlp"
-)
-
-func main() {
-	data, err := nlp.NlpAnswer("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func NlpAnswer(question string) (string, error)
 ```
 
+NlpAnswer 智能问答 [https://ownthink.com/robot.html](https://ownthink.com/robot.html) question: 问题（中文）
 
----
+[源码](../nlp/nlp_interface.go)
+
+<a id="nlpownthink"></a>
 
 ## NlpOwnthink
 
-**描述**: NlpOwnthink 知识图谱接口
-
-**数据源**: https://ownthink.com/
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| word | string | - |
-| indicator | string | 指标类型 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/nlp"
-)
-
-func main() {
-	data, err := nlp.NlpOwnthink("", "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func NlpOwnthink(word string, indicator string) (interface{}, error)
 ```
 
+NlpOwnthink 知识图谱接口 [https://ownthink.com/](https://ownthink.com/) word: 中文词语 indicator: 查询类型 (entity/desc/avp/tag)
 
----
+[源码](../nlp/nlp_interface.go)
+
+<a id="nlpownthinkavp"></a>
 
 ## NlpOwnthinkAvp
 
-**描述**: NlpOwnthinkAvp 知识图谱-获取属性值对
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| word | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/nlp"
-)
-
-func main() {
-	data, err := nlp.NlpOwnthinkAvp("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func NlpOwnthinkAvp(word string) ([]AvpItem, error)
 ```
 
+NlpOwnthinkAvp 知识图谱-获取属性值对
 
----
+[源码](../nlp/nlp_interface.go)
+
+<a id="nlpownthinkdesc"></a>
 
 ## NlpOwnthinkDesc
 
-**描述**: NlpOwnthinkDesc 知识图谱-获取描述
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| word | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/nlp"
-)
-
-func main() {
-	data, err := nlp.NlpOwnthinkDesc("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func NlpOwnthinkDesc(word string) (string, error)
 ```
 
+NlpOwnthinkDesc 知识图谱-获取描述
 
----
+[源码](../nlp/nlp_interface.go)
+
+<a id="nlpownthinkentity"></a>
 
 ## NlpOwnthinkEntity
 
-**描述**: NlpOwnthinkEntity 知识图谱-获取实体名称
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| word | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/nlp"
-)
-
-func main() {
-	data, err := nlp.NlpOwnthinkEntity("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func NlpOwnthinkEntity(word string) (string, error)
 ```
 
+NlpOwnthinkEntity 知识图谱-获取实体名称
 
----
+[源码](../nlp/nlp_interface.go)
+
+<a id="nlpownthinktag"></a>
 
 ## NlpOwnthinkTag
 
-**描述**: NlpOwnthinkTag 知识图谱-获取标签
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| word | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/nlp"
-)
-
-func main() {
-	data, err := nlp.NlpOwnthinkTag("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func NlpOwnthinkTag(word string) ([]string, error)
 ```
 
+NlpOwnthinkTag 知识图谱-获取标签
 
----
-
+[源码](../nlp/nlp_interface.go)

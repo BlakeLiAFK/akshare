@@ -1,6637 +1,2351 @@
-# stock 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 167 个接口
+# stock
+
+[API 索引](README.md) · [Go 源码](../stock) · [维护说明](maintenance.md)
+
+## 用法示例
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/BlakeLiAFK/akshare/stock"
+)
+
+func main() {
+	bars, err := stock.StockZhAHist("000001", "daily", "20261123", "20261127", "")
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, bar := range bars {
+		fmt.Printf("%s  %.2f\n", bar.Date.Format("2006-01-02"), bar.Close)
+	}
+}
+```
 
 ## 目录
 
-- [BuildURL](#buildurl)
-- [FormatStockCode](#formatstockcode)
-- [GetPreviousTradingDay](#getprevioustradingday)
-- [GetStockName](#getstockname)
-- [IsTradingDay](#istradingday)
-- [ParseStockCode](#parsestockcode)
-- [StockAllotmentCninfo](#stockallotmentcninfo)
-- [StockAskBidEm](#stockaskbidem)
-- [StockBidAskEm](#stockbidaskem)
-- [StockBoardConceptConsEm](#stockboardconceptconsem)
-- [StockBoardConceptHistEm](#stockboardconcepthistem)
-- [StockBoardConceptHistMinEm](#stockboardconcepthistminem)
-- [StockBoardConceptNameEm](#stockboardconceptnameem)
-- [StockBoardConceptSpotEm](#stockboardconceptspotem)
-- [StockBoardIndustryConsEm](#stockboardindustryconsem)
-- [StockBoardIndustryHistEm](#stockboardindustryhistem)
-- [StockBoardIndustryHistMinEm](#stockboardindustryhistminem)
-- [StockBoardIndustryNameEm](#stockboardindustrynameem)
-- [StockBoardIndustrySpotEm](#stockboardindustryspotem)
-- [StockBusinessEm](#stockbusinessem)
-- [StockCgEquityMortgageCninfo](#stockcgequitymortgagecninfo)
-- [StockCgEquityMortgageEm](#stockcgequitymortgageem)
-- [StockCgGuaranteeCninfo](#stockcgguaranteecninfo)
-- [StockCgGuaranteeEm](#stockcgguaranteeem)
-- [StockCgLawsuitCninfo](#stockcglawsuitcninfo)
-- [StockCgLawsuitEm](#stockcglawsuitem)
-- [StockDividendCninfo](#stockdividendcninfo)
-- [StockDtPoolEm](#stockdtpoolem)
-- [StockDzjyGgMx](#stockdzjyggmx)
-- [StockDzjyHygtj](#stockdzjyhygtj)
-- [StockDzjyHyyybtj](#stockdzjyhyyybtj)
-- [StockDzjyMrTj](#stockdzjymrtj)
-- [StockDzjyMrmx](#stockdzjymrmx)
-- [StockDzjySctj](#stockdzjysctj)
-- [StockDzjyYybPm](#stockdzjyyybpm)
-- [StockFundEm](#stockfundem)
-- [StockFundFlowEm](#stockfundflowem)
-- [StockFundHoldEm](#stockfundholdem)
-- [StockFundHoldRankEm](#stockfundholdrankem)
-- [StockGsrlEm](#stockgsrlem)
-- [StockGsrlGsdtEm](#stockgsrlgsdtem)
-- [StockHkCompanyProfileEm](#stockhkcompanyprofileem)
-- [StockHkComparisonEm](#stockhkcomparisonem)
-- [StockHkDailyEm](#stockhkdailyem)
-- [StockHkDividendPayoutEm](#stockhkdividendpayoutem)
-- [StockHkFamousEm](#stockhkfamousem)
-- [StockHkFamousSina](#stockhkfamoussina)
-- [StockHkFhpxDetailThs](#stockhkfhpxdetailths)
-- [StockHkFhpxThs](#stockhkfhpxths)
-- [StockHkFinancialIndicatorEm](#stockhkfinancialindicatorem)
-- [StockHkGrowthComparisonEm](#stockhkgrowthcomparisonem)
-- [StockHkHistSina](#stockhkhistsina)
-- [StockHkHotRankEm](#stockhkhotrankem)
-- [StockHkMinuteSina](#stockhkminutesina)
-- [StockHkScaleComparisonEm](#stockhkscalecomparisonem)
-- [StockHkSecurityProfileEm](#stockhksecurityprofileem)
-- [StockHkSpotEm](#stockhkspotem)
-- [StockHkSpotSina](#stockhkspotsina)
-- [StockHkValuationComparisonEm](#stockhkvaluationcomparisonem)
-- [StockHoldChangeCninfo](#stockholdchangecninfo)
-- [StockHoldControlCninfo](#stockholdcontrolcninfo)
-- [StockHoldControlEm](#stockholdcontrolem)
-- [StockHoldManagementDetailCninfo](#stockholdmanagementdetailcninfo)
-- [StockHoldManagementPersonEm](#stockholdmanagementpersonem)
-- [StockHoldNumCninfo](#stockholdnumcninfo)
-- [StockHoldNumCninfoDetail](#stockholdnumcninfodetail)
-- [StockHotKeywordEm](#stockhotkeywordem)
-- [StockHotRankDetailEm](#stockhotrankdetailem)
-- [StockHotRankDetailRealtimeEm](#stockhotrankdetailrealtimeem)
-- [StockHotRankEm](#stockhotrankem)
-- [StockHotRankLatestEm](#stockhotranklatestem)
-- [StockHotRankRelateEm](#stockhotrankrelateem)
-- [StockHotSearchBaidu](#stockhotsearchbaidu)
-- [StockHotUpEm](#stockhotupem)
-- [StockHsgtBoardRank](#stockhsgtboardrank)
-- [StockHsgtHoldStock](#stockhsgtholdstock)
-- [StockHsgtNorthNetFlowIn](#stockhsgtnorthnetflowin)
-- [StockIndividualFundFlowEm](#stockindividualfundflowem)
-- [StockIndividualFundFlowRankEm](#stockindividualfundflowrankem)
-- [StockIndividualInfoEm](#stockindividualinfoem)
-- [StockIndustryCategory](#stockindustrycategory)
-- [StockIndustryCninfo](#stockindustrycninfo)
-- [StockIndustryConst](#stockindustryconst)
-- [StockIndustryPe](#stockindustrype)
-- [StockIndustryPeCninfo](#stockindustrypecninfo)
-- [StockIndustryPeRatioCninfo](#stockindustryperatiocninfo)
-- [StockIndustrySw](#stockindustrysw)
-- [StockIndustrySwConstituent](#stockindustryswconstituent)
-- [StockIndustrySwDaily](#stockindustryswdaily)
-- [StockIndustrySwIndex](#stockindustryswindex)
-- [StockIndustrySwSpot](#stockindustryswspot)
-- [StockInfoACodeNameEm](#stockinfoacodenameem)
-- [StockInfoBjNameCode](#stockinfobjnamecode)
-- [StockInfoChangeName](#stockinfochangename)
-- [StockInfoEm](#stockinfoem)
-- [StockInfoEmList](#stockinfoemlist)
-- [StockInfoShDelist](#stockinfoshdelist)
-- [StockInfoShNameCode](#stockinfoshnamecode)
-- [StockInfoSzChangeName](#stockinfoszchangename)
-- [StockInfoSzDelist](#stockinfoszdelist)
-- [StockInfoSzNameCode](#stockinfosznamecode)
-- [StockIntradayEm](#stockintradayem)
-- [StockIntradaySina](#stockintradaysina)
-- [StockIpoSummaryCninfo](#stockiposummarycninfo)
-- [StockJsWeiboNlpTime](#stockjsweibonlptime)
-- [StockJsWeiboReport](#stockjsweiboreport)
-- [StockKcbReport](#stockkcbreport)
-- [StockMainFundFlow](#stockmainfundflow)
-- [StockMarketActivity](#stockmarketactivity)
-- [StockMarketFundFlow](#stockmarketfundflow)
-- [StockMarketFundFlowEm](#stockmarketfundflowem)
-- [StockMarketSummary](#stockmarketsummary)
-- [StockNewCninfo](#stocknewcninfo)
-- [StockNewGhCninfo](#stocknewghcninfo)
-- [StockNewIpoCninfo](#stocknewipocninfo)
-- [StockNewsCx](#stocknewscx)
-- [StockNewsEm](#stocknewsem)
-- [StockProfileCninfo](#stockprofilecninfo)
-- [StockProfileDetailEm](#stockprofiledetailem)
-- [StockProfileEm](#stockprofileem)
-- [StockQsJyEm](#stockqsjyem)
-- [StockRankForecast](#stockrankforecast)
-- [StockRankForecastCninfo](#stockrankforecastcninfo)
-- [StockRepurchaseEm](#stockrepurchaseem)
-- [StockSectorCodeNameEm](#stocksectorcodenameem)
-- [StockShareChangeCninfo](#stocksharechangecninfo)
-- [StockShareChangesEm](#stocksharechangesem)
-- [StockShareHoldEm](#stockshareholdem)
-- [StockSseSummary](#stockssesummary)
-- [StockStopEm](#stockstopem)
-- [StockSzseSummary](#stockszsesummary)
-- [StockUsDailyEm](#stockusdailyem)
-- [StockUsFamousEm](#stockusfamousem)
-- [StockUsFamousSina](#stockusfamoussina)
-- [StockUsHistSina](#stockushistsina)
-- [StockUsJs](#stockusjs)
-- [StockUsJsSina](#stockusjssina)
-- [StockUsPink](#stockuspink)
-- [StockUsPinkSina](#stockuspinksina)
-- [StockUsSpotEm](#stockusspotem)
-- [StockUsSpotSina](#stockusspotsina)
-- [StockWeiboNlp](#stockweibonlp)
-- [StockXqComments](#stockxqcomments)
-- [StockXqHot](#stockxqhot)
-- [StockZbPoolEm](#stockzbpoolem)
-- [StockZhAHist](#stockzhahist)
-- [StockZhAHistSina](#stockzhahistsina)
-- [StockZhAMinuteSina](#stockzhaminutesina)
-- [StockZhASpotEm](#stockzhaspotem)
-- [StockZhASpotSina](#stockzhaspotsina)
-- [StockZhATickSina](#stockzhaticksina)
-- [StockZhATickTx](#stockzhaticktx)
-- [StockZhAhDaily](#stockzhahdaily)
-- [StockZhAhName](#stockzhahname)
-- [StockZhAhSpot](#stockzhahspot)
-- [StockZhAhTx](#stockzhahtx)
-- [StockZhBHistSina](#stockzhbhistsina)
-- [StockZhBSpotSina](#stockzhbspotsina)
-- [StockZhComparisonEm](#stockzhcomparisonem)
-- [StockZhDupontComparisonEm](#stockzhdupontcomparisonem)
-- [StockZhGrowthComparisonEm](#stockzhgrowthcomparisonem)
-- [StockZhKcbHistSina](#stockzhkcbhistsina)
-- [StockZhKcbSpotSina](#stockzhkcbspotsina)
-- [StockZhScaleComparisonEm](#stockzhscalecomparisonem)
-- [StockZhValuationComparisonEm](#stockzhvaluationcomparisonem)
-- [StockZtPoolEm](#stockztpoolem)
-- [ValidateStockCode](#validatestockcode)
+- [`BuildURL`](#buildurl)
+- [`FormatStockCode`](#formatstockcode)
+- [`GetPreviousTradingDay`](#getprevioustradingday)
+- [`GetStockName`](#getstockname)
+- [`IsTradingDay`](#istradingday)
+- [`ParseStockCode`](#parsestockcode)
+- [`StockAllotmentCninfo`](#stockallotmentcninfo)
+- [`StockAskBidEm`](#stockaskbidem)
+- [`StockBidAskEm`](#stockbidaskem)
+- [`StockBoardConceptConsEm`](#stockboardconceptconsem)
+- [`StockBoardConceptHistEm`](#stockboardconcepthistem)
+- [`StockBoardConceptHistMinEm`](#stockboardconcepthistminem)
+- [`StockBoardConceptNameEm`](#stockboardconceptnameem)
+- [`StockBoardConceptSpotEm`](#stockboardconceptspotem)
+- [`StockBoardIndustryConsEm`](#stockboardindustryconsem)
+- [`StockBoardIndustryHistEm`](#stockboardindustryhistem)
+- [`StockBoardIndustryHistMinEm`](#stockboardindustryhistminem)
+- [`StockBoardIndustryNameEm`](#stockboardindustrynameem)
+- [`StockBoardIndustrySpotEm`](#stockboardindustryspotem)
+- [`StockBusinessEm`](#stockbusinessem)
+- [`StockCgEquityMortgageCninfo`](#stockcgequitymortgagecninfo)
+- [`StockCgEquityMortgageEm`](#stockcgequitymortgageem)
+- [`StockCgGuaranteeCninfo`](#stockcgguaranteecninfo)
+- [`StockCgGuaranteeEm`](#stockcgguaranteeem)
+- [`StockCgLawsuitCninfo`](#stockcglawsuitcninfo)
+- [`StockCgLawsuitEm`](#stockcglawsuitem)
+- [`StockDividendCninfo`](#stockdividendcninfo)
+- [`StockDtPoolEm`](#stockdtpoolem)
+- [`StockDzjyGgMx`](#stockdzjyggmx)
+- [`StockDzjyHygtj`](#stockdzjyhygtj)
+- [`StockDzjyHyyybtj`](#stockdzjyhyyybtj)
+- [`StockDzjyMrTj`](#stockdzjymrtj)
+- [`StockDzjyMrmx`](#stockdzjymrmx)
+- [`StockDzjySctj`](#stockdzjysctj)
+- [`StockDzjyYybPm`](#stockdzjyyybpm)
+- [`StockFundEm`](#stockfundem)
+- [`StockFundFlowEm`](#stockfundflowem)
+- [`StockFundHoldEm`](#stockfundholdem)
+- [`StockFundHoldRankEm`](#stockfundholdrankem)
+- [`StockGsrlEm`](#stockgsrlem)
+- [`StockGsrlGsdtEm`](#stockgsrlgsdtem)
+- [`StockHkCompanyProfileEm`](#stockhkcompanyprofileem)
+- [`StockHkComparisonEm`](#stockhkcomparisonem)
+- [`StockHkDailyEm`](#stockhkdailyem)
+- [`StockHkDividendPayoutEm`](#stockhkdividendpayoutem)
+- [`StockHkFamousEm`](#stockhkfamousem)
+- [`StockHkFamousSina`](#stockhkfamoussina)
+- [`StockHkFhpxDetailThs`](#stockhkfhpxdetailths)
+- [`StockHkFhpxThs`](#stockhkfhpxths)
+- [`StockHkFinancialIndicatorEm`](#stockhkfinancialindicatorem)
+- [`StockHkGrowthComparisonEm`](#stockhkgrowthcomparisonem)
+- [`StockHkHistSina`](#stockhkhistsina)
+- [`StockHkHotRankEm`](#stockhkhotrankem)
+- [`StockHkMinuteSina`](#stockhkminutesina)
+- [`StockHkScaleComparisonEm`](#stockhkscalecomparisonem)
+- [`StockHkSecurityProfileEm`](#stockhksecurityprofileem)
+- [`StockHkSpotEm`](#stockhkspotem)
+- [`StockHkSpotSina`](#stockhkspotsina)
+- [`StockHkValuationComparisonEm`](#stockhkvaluationcomparisonem)
+- [`StockHoldChangeCninfo`](#stockholdchangecninfo)
+- [`StockHoldControlCninfo`](#stockholdcontrolcninfo)
+- [`StockHoldControlEm`](#stockholdcontrolem)
+- [`StockHoldManagementDetailCninfo`](#stockholdmanagementdetailcninfo)
+- [`StockHoldManagementPersonEm`](#stockholdmanagementpersonem)
+- [`StockHoldNumCninfo`](#stockholdnumcninfo)
+- [`StockHoldNumCninfoDetail`](#stockholdnumcninfodetail)
+- [`StockHotKeywordEm`](#stockhotkeywordem)
+- [`StockHotRankDetailEm`](#stockhotrankdetailem)
+- [`StockHotRankDetailRealtimeEm`](#stockhotrankdetailrealtimeem)
+- [`StockHotRankEm`](#stockhotrankem)
+- [`StockHotRankLatestEm`](#stockhotranklatestem)
+- [`StockHotRankRelateEm`](#stockhotrankrelateem)
+- [`StockHotSearchBaidu`](#stockhotsearchbaidu)
+- [`StockHotUpEm`](#stockhotupem)
+- [`StockHsgtBoardRank`](#stockhsgtboardrank)
+- [`StockHsgtHoldStock`](#stockhsgtholdstock)
+- [`StockHsgtNorthNetFlowIn`](#stockhsgtnorthnetflowin)
+- [`StockIndividualFundFlowEm`](#stockindividualfundflowem)
+- [`StockIndividualFundFlowRankEm`](#stockindividualfundflowrankem)
+- [`StockIndividualInfoEm`](#stockindividualinfoem)
+- [`StockIndustryCategory`](#stockindustrycategory)
+- [`StockIndustryCninfo`](#stockindustrycninfo)
+- [`StockIndustryConst`](#stockindustryconst)
+- [`StockIndustryPe`](#stockindustrype)
+- [`StockIndustryPeCninfo`](#stockindustrypecninfo)
+- [`StockIndustryPeRatioCninfo`](#stockindustryperatiocninfo)
+- [`StockIndustrySw`](#stockindustrysw)
+- [`StockIndustrySwConstituent`](#stockindustryswconstituent)
+- [`StockIndustrySwDaily`](#stockindustryswdaily)
+- [`StockIndustrySwIndex`](#stockindustryswindex)
+- [`StockIndustrySwSpot`](#stockindustryswspot)
+- [`StockInfoACodeNameEm`](#stockinfoacodenameem)
+- [`StockInfoBjNameCode`](#stockinfobjnamecode)
+- [`StockInfoChangeName`](#stockinfochangename)
+- [`StockInfoEm`](#stockinfoem)
+- [`StockInfoEmList`](#stockinfoemlist)
+- [`StockInfoShDelist`](#stockinfoshdelist)
+- [`StockInfoShNameCode`](#stockinfoshnamecode)
+- [`StockInfoSzChangeName`](#stockinfoszchangename)
+- [`StockInfoSzDelist`](#stockinfoszdelist)
+- [`StockInfoSzNameCode`](#stockinfosznamecode)
+- [`StockIntradayEm`](#stockintradayem)
+- [`StockIntradaySina`](#stockintradaysina)
+- [`StockIpoSummaryCninfo`](#stockiposummarycninfo)
+- [`StockJsWeiboNlpTime`](#stockjsweibonlptime)
+- [`StockJsWeiboReport`](#stockjsweiboreport)
+- [`StockKcbReport`](#stockkcbreport)
+- [`StockMainFundFlow`](#stockmainfundflow)
+- [`StockMarketActivity`](#stockmarketactivity)
+- [`StockMarketFundFlow`](#stockmarketfundflow)
+- [`StockMarketFundFlowEm`](#stockmarketfundflowem)
+- [`StockMarketSummary`](#stockmarketsummary)
+- [`StockNewCninfo`](#stocknewcninfo)
+- [`StockNewGhCninfo`](#stocknewghcninfo)
+- [`StockNewIpoCninfo`](#stocknewipocninfo)
+- [`StockNewsCx`](#stocknewscx)
+- [`StockNewsEm`](#stocknewsem)
+- [`StockProfileCninfo`](#stockprofilecninfo)
+- [`StockProfileDetailEm`](#stockprofiledetailem)
+- [`StockProfileEm`](#stockprofileem)
+- [`StockQsJyEm`](#stockqsjyem)
+- [`StockRankForecast`](#stockrankforecast)
+- [`StockRankForecastCninfo`](#stockrankforecastcninfo)
+- [`StockRepurchaseEm`](#stockrepurchaseem)
+- [`StockSectorCodeNameEm`](#stocksectorcodenameem)
+- [`StockShareChangeCninfo`](#stocksharechangecninfo)
+- [`StockShareChangesEm`](#stocksharechangesem)
+- [`StockShareHoldEm`](#stockshareholdem)
+- [`StockSseSummary`](#stockssesummary)
+- [`StockStopEm`](#stockstopem)
+- [`StockSzseSummary`](#stockszsesummary)
+- [`StockUsDailyEm`](#stockusdailyem)
+- [`StockUsFamousEm`](#stockusfamousem)
+- [`StockUsFamousSina`](#stockusfamoussina)
+- [`StockUsHistSina`](#stockushistsina)
+- [`StockUsJs`](#stockusjs)
+- [`StockUsJsSina`](#stockusjssina)
+- [`StockUsPink`](#stockuspink)
+- [`StockUsPinkSina`](#stockuspinksina)
+- [`StockUsSpotEm`](#stockusspotem)
+- [`StockUsSpotSina`](#stockusspotsina)
+- [`StockWeiboNlp`](#stockweibonlp)
+- [`StockXqComments`](#stockxqcomments)
+- [`StockXqHot`](#stockxqhot)
+- [`StockZbPoolEm`](#stockzbpoolem)
+- [`StockZhAHist`](#stockzhahist)
+- [`StockZhAHistSina`](#stockzhahistsina)
+- [`StockZhAMinuteSina`](#stockzhaminutesina)
+- [`StockZhASpotEm`](#stockzhaspotem)
+- [`StockZhASpotSina`](#stockzhaspotsina)
+- [`StockZhATickSina`](#stockzhaticksina)
+- [`StockZhATickTx`](#stockzhaticktx)
+- [`StockZhAhDaily`](#stockzhahdaily)
+- [`StockZhAhName`](#stockzhahname)
+- [`StockZhAhSpot`](#stockzhahspot)
+- [`StockZhAhTx`](#stockzhahtx)
+- [`StockZhBHistSina`](#stockzhbhistsina)
+- [`StockZhBSpotSina`](#stockzhbspotsina)
+- [`StockZhComparisonEm`](#stockzhcomparisonem)
+- [`StockZhDupontComparisonEm`](#stockzhdupontcomparisonem)
+- [`StockZhGrowthComparisonEm`](#stockzhgrowthcomparisonem)
+- [`StockZhKcbHistSina`](#stockzhkcbhistsina)
+- [`StockZhKcbSpotSina`](#stockzhkcbspotsina)
+- [`StockZhScaleComparisonEm`](#stockzhscalecomparisonem)
+- [`StockZhValuationComparisonEm`](#stockzhvaluationcomparisonem)
+- [`StockZtPoolEm`](#stockztpoolem)
+- [`ValidateStockCode`](#validatestockcode)
 
----
+<a id="buildurl"></a>
 
 ## BuildURL
 
-**描述**: BuildURL 构建完整URL
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| baseURL | string | - |
-| params | map[string]string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.BuildURL("", nil)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BuildURL(baseURL string, params map[string]string) string
 ```
 
+BuildURL 构建完整URL
 
----
+[源码](../stock/cons.go)
+
+<a id="formatstockcode"></a>
 
 ## FormatStockCode
 
-**描述**: FormatStockCode 格式化股票代码
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| market | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.FormatStockCode("000001", "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func FormatStockCode(symbol, market string) string
 ```
 
+FormatStockCode 格式化股票代码
 
----
+[源码](../stock/cons.go)
+
+<a id="getprevioustradingday"></a>
 
 ## GetPreviousTradingDay
 
-**描述**: GetPreviousTradingDay 获取前一个交易日
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.GetPreviousTradingDay("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func GetPreviousTradingDay(date string) string
 ```
 
+GetPreviousTradingDay 获取前一个交易日
 
----
+[源码](../stock/cons.go)
+
+<a id="getstockname"></a>
 
 ## GetStockName
 
-**描述**: GetStockName 获取股票名称（简化实现）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| market | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.GetStockName("000001", "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func GetStockName(symbol, market string) string
 ```
 
+GetStockName 获取股票名称（简化实现）
 
----
+[源码](../stock/cons.go)
+
+<a id="istradingday"></a>
 
 ## IsTradingDay
 
-**描述**: IsTradingDay 判断是否为交易日
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.IsTradingDay("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func IsTradingDay(date string) bool
 ```
 
+IsTradingDay 判断是否为交易日
 
----
+[源码](../stock/cons.go)
+
+<a id="parsestockcode"></a>
 
 ## ParseStockCode
 
-**描述**: ParseStockCode 解析股票代码
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| code | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.ParseStockCode("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func ParseStockCode(code string) (symbol, market string)
 ```
 
+ParseStockCode 解析股票代码
 
----
+[源码](../stock/cons.go)
+
+<a id="stockallotmentcninfo"></a>
 
 ## StockAllotmentCninfo
 
-**描述**: StockAllotmentCninfo 巨潮资讯-配股
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockAllotmentCninfo()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockAllotmentCninfo() (dataframe.DataFrame, error)
 ```
 
+StockAllotmentCninfo 巨潮资讯-配股
 
----
+[源码](../stock/stock_ipo_dividend.go)
+
+<a id="stockaskbidem"></a>
 
 ## StockAskBidEm
 
-**描述**: StockAskBidEm 东方财富-买卖盘数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockAskBidEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockAskBidEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockAskBidEm 东方财富-买卖盘数据
 
----
+[源码](../stock/stock_intraday.go)
+
+<a id="stockbidaskem"></a>
 
 ## StockBidAskEm
 
-**描述**: StockBidAskEm 东方财富-行情报价
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBidAskEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBidAskEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockBidAskEm 东方财富-行情报价 symbol: 股票代码
 
----
+[源码](../stock/stock_ask_bid_em.go)
+
+<a id="stockboardconceptconsem"></a>
 
 ## StockBoardConceptConsEm
 
-**描述**: StockBoardConceptConsEm 获取概念板块成分股（东方财富数据源）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| boardCode | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardConceptConsEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardConceptConsEm(boardCode string) ([]BoardStock, error)
 ```
 
+StockBoardConceptConsEm 获取概念板块成分股（东方财富数据源）
 
----
+参数:
+
+  - boardCode: 板块代码，如 "BK0493"
+
+返回:
+
+  - \[]BoardStock: 成分股列表
+  - error: 错误信息
+
+[源码](../stock/stock_board_concept_em.go)
+
+<a id="stockboardconcepthistem"></a>
 
 ## StockBoardConceptHistEm
 
-**描述**: StockBoardConceptHistEm 东方财富-概念板块-历史行情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardConceptHistEm("000001", "daily", "20230101", "20230101", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardConceptHistEm(symbol, period, startDate, endDate, adjust string) (dataframe.DataFrame, error)
 ```
 
+StockBoardConceptHistEm 东方财富-概念板块-历史行情 symbol: 板块代码，如 BK0493 period: 周期，daily/weekly/monthly startDate: 开始日期，如 20240101 endDate: 结束日期，如 20240115 adjust: 复权类型，qfq/hfq/空
 
----
+[源码](../stock/stock_board_hist_em.go)
+
+<a id="stockboardconcepthistminem"></a>
 
 ## StockBoardConceptHistMinEm
 
-**描述**: StockBoardConceptHistMinEm 东方财富-概念板块-分钟行情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardConceptHistMinEm("000001", "daily")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardConceptHistMinEm(symbol, period string) (dataframe.DataFrame, error)
 ```
 
+StockBoardConceptHistMinEm 东方财富-概念板块-分钟行情 symbol: 板块代码 period: 周期，1/5/15/30/60分钟
 
----
+[源码](../stock/stock_board_hist_em.go)
+
+<a id="stockboardconceptnameem"></a>
 
 ## StockBoardConceptNameEm
 
-**描述**: StockBoardConceptNameEm 获取概念板块名称列表（东方财富数据源）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardConceptNameEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardConceptNameEm() ([]BoardInfo, error)
 ```
 
+StockBoardConceptNameEm 获取概念板块名称列表（东方财富数据源）
 
----
+返回:
+
+  - \[]BoardInfo: 概念板块列表
+  - error: 错误信息
+
+[源码](../stock/stock_board_concept_em.go)
+
+<a id="stockboardconceptspotem"></a>
 
 ## StockBoardConceptSpotEm
 
-**描述**: StockBoardConceptSpotEm 获取概念板块实时行情（东方财富数据源）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardConceptSpotEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardConceptSpotEm() ([]BoardInfo, error)
 ```
 
+StockBoardConceptSpotEm 获取概念板块实时行情（东方财富数据源）
 
----
+返回:
+
+  - \[]BoardInfo: 概念板块实时行情列表
+  - error: 错误信息
+
+说明: 与 StockBoardConceptNameEm 返回相同数据
+
+[源码](../stock/stock_board_concept_em.go)
+
+<a id="stockboardindustryconsem"></a>
 
 ## StockBoardIndustryConsEm
 
-**描述**: StockBoardIndustryConsEm 获取行业板块成分股（东方财富数据源）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| boardCode | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardIndustryConsEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardIndustryConsEm(boardCode string) ([]BoardStock, error)
 ```
 
+StockBoardIndustryConsEm 获取行业板块成分股（东方财富数据源）
 
----
+参数:
+
+  - boardCode: 板块代码，如 "BK0475"
+
+返回:
+
+  - \[]BoardStock: 成分股列表
+  - error: 错误信息
+
+[源码](../stock/stock_board_industry_em.go)
+
+<a id="stockboardindustryhistem"></a>
 
 ## StockBoardIndustryHistEm
 
-**描述**: StockBoardIndustryHistEm 东方财富-行业板块-历史行情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardIndustryHistEm("000001", "daily", "20230101", "20230101", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardIndustryHistEm(symbol, period, startDate, endDate, adjust string) (dataframe.DataFrame, error)
 ```
 
+StockBoardIndustryHistEm 东方财富-行业板块-历史行情
 
----
+[源码](../stock/stock_board_hist_em.go)
+
+<a id="stockboardindustryhistminem"></a>
 
 ## StockBoardIndustryHistMinEm
 
-**描述**: StockBoardIndustryHistMinEm 东方财富-行业板块-分钟行情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardIndustryHistMinEm("000001", "daily")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardIndustryHistMinEm(symbol, period string) (dataframe.DataFrame, error)
 ```
 
+StockBoardIndustryHistMinEm 东方财富-行业板块-分钟行情
 
----
+[源码](../stock/stock_board_hist_em.go)
+
+<a id="stockboardindustrynameem"></a>
 
 ## StockBoardIndustryNameEm
 
-**描述**: StockBoardIndustryNameEm 获取行业板块名称列表（东方财富数据源）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardIndustryNameEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardIndustryNameEm() ([]BoardInfo, error)
 ```
 
+StockBoardIndustryNameEm 获取行业板块名称列表（东方财富数据源）
 
----
+返回:
+
+  - \[]BoardInfo: 行业板块列表
+  - error: 错误信息
+
+[源码](../stock/stock_board_industry_em.go)
+
+<a id="stockboardindustryspotem"></a>
 
 ## StockBoardIndustrySpotEm
 
-**描述**: StockBoardIndustrySpotEm 获取行业板块实时行情（东方财富数据源）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBoardIndustrySpotEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBoardIndustrySpotEm() ([]BoardInfo, error)
 ```
 
+StockBoardIndustrySpotEm 获取行业板块实时行情（东方财富数据源）
 
----
+返回:
+
+  - \[]BoardInfo: 行业板块实时行情列表
+  - error: 错误信息
+
+说明: 与 StockBoardIndustryNameEm 返回相同数据
+
+[源码](../stock/stock_board_industry_em.go)
+
+<a id="stockbusinessem"></a>
 
 ## StockBusinessEm
 
-**描述**: StockBusinessEm 东方财富-主营业务
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockBusinessEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockBusinessEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockBusinessEm 东方财富-主营业务
 
----
+[源码](../stock/stock_profile_em.go)
+
+<a id="stockcgequitymortgagecninfo"></a>
 
 ## StockCgEquityMortgageCninfo
 
-**描述**: StockCgEquityMortgageCninfo 巨潮资讯-数据中心-专题统计-公司治理-股权质押
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockCgEquityMortgageCninfo("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockCgEquityMortgageCninfo(date string) (dataframe.DataFrame, error)
 ```
 
+StockCgEquityMortgageCninfo 巨潮资讯-数据中心-专题统计-公司治理-股权质押 date: 统计日期 YYYYMMDD
 
----
+[源码](../stock/stock_cg_equity_mortgage.go)
+
+<a id="stockcgequitymortgageem"></a>
 
 ## StockCgEquityMortgageEm
 
-**描述**: StockCgEquityMortgageEm 东方财富-股权质押
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockCgEquityMortgageEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockCgEquityMortgageEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockCgEquityMortgageEm 东方财富-股权质押
 
----
+[源码](../stock/stock_cg_em.go)
+
+<a id="stockcgguaranteecninfo"></a>
 
 ## StockCgGuaranteeCninfo
 
-**描述**: StockCgGuaranteeCninfo 巨潮资讯-数据中心-专题统计-公司治理-对外担保
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockCgGuaranteeCninfo("000001", "20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockCgGuaranteeCninfo(symbol, startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+StockCgGuaranteeCninfo 巨潮资讯-数据中心-专题统计-公司治理-对外担保 symbol: 市场 "全部", "深市主板", "沪市", "创业板", "科创板" startDate: 开始日期 YYYYMMDD endDate: 结束日期 YYYYMMDD
 
----
+[源码](../stock/stock_cg_guarantee.go)
+
+<a id="stockcgguaranteeem"></a>
 
 ## StockCgGuaranteeEm
 
-**描述**: StockCgGuaranteeEm 东方财富-对外担保
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockCgGuaranteeEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockCgGuaranteeEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockCgGuaranteeEm 东方财富-对外担保
 
----
+[源码](../stock/stock_cg_em.go)
+
+<a id="stockcglawsuitcninfo"></a>
 
 ## StockCgLawsuitCninfo
 
-**描述**: StockCgLawsuitCninfo 巨潮资讯-数据中心-专题统计-公司治理-公司诉讼
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockCgLawsuitCninfo("000001", "20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockCgLawsuitCninfo(symbol, startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+StockCgLawsuitCninfo 巨潮资讯-数据中心-专题统计-公司治理-公司诉讼 symbol: 市场 "全部", "深市主板", "沪市", "创业板", "科创板" startDate: 开始日期 YYYYMMDD endDate: 结束日期 YYYYMMDD
 
----
+[源码](../stock/stock_cg_lawsuit.go)
+
+<a id="stockcglawsuitem"></a>
 
 ## StockCgLawsuitEm
 
-**描述**: StockCgLawsuitEm 东方财富-法律诉讼
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockCgLawsuitEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockCgLawsuitEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockCgLawsuitEm 东方财富-法律诉讼
 
----
+[源码](../stock/stock_cg_em.go)
+
+<a id="stockdividendcninfo"></a>
 
 ## StockDividendCninfo
 
-**描述**: StockDividendCninfo 巨潮资讯-分红配送
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockDividendCninfo("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockDividendCninfo(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockDividendCninfo 巨潮资讯-分红配送
 
----
+[源码](../stock/stock_ipo_dividend.go)
+
+<a id="stockdtpoolem"></a>
 
 ## StockDtPoolEm
 
-**描述**: StockDtPoolEm 东方财富-跌停板池
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockDtPoolEm("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockDtPoolEm(date string) (dataframe.DataFrame, error)
 ```
 
+StockDtPoolEm 东方财富-跌停板池
 
----
+[源码](../stock/stock_zh_a_special.go)
+
+<a id="stockdzjyggmx"></a>
 
 ## StockDzjyGgMx
 
-**描述**: StockDzjyGgMx 东方财富-大宗交易-个股明细
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockDzjyGgMx("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockDzjyGgMx(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockDzjyGgMx 东方财富-大宗交易-个股明细
 
----
+[源码](../stock/stock_dzjy_em.go)
+
+<a id="stockdzjyhygtj"></a>
 
 ## StockDzjyHygtj
 
-**描述**: StockDzjyHygtj 东方财富-大宗交易-活跃股统计
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockDzjyHygtj()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockDzjyHygtj() (dataframe.DataFrame, error)
 ```
 
+StockDzjyHygtj 东方财富-大宗交易-活跃股统计
 
----
+[源码](../stock/stock_dzjy_full_em.go)
+
+<a id="stockdzjyhyyybtj"></a>
 
 ## StockDzjyHyyybtj
 
-**描述**: StockDzjyHyyybtj 东方财富-大宗交易-活跃营业部统计
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockDzjyHyyybtj()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockDzjyHyyybtj() (dataframe.DataFrame, error)
 ```
 
+StockDzjyHyyybtj 东方财富-大宗交易-活跃营业部统计
 
----
+[源码](../stock/stock_dzjy_full_em.go)
+
+<a id="stockdzjymrtj"></a>
 
 ## StockDzjyMrTj
 
-**描述**: StockDzjyMrTj 东方财富-大宗交易-每日统计
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockDzjyMrTj("20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockDzjyMrTj(startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+StockDzjyMrTj 东方财富-大宗交易-每日统计
 
----
+[源码](../stock/stock_dzjy_em.go)
+
+<a id="stockdzjymrmx"></a>
 
 ## StockDzjyMrmx
 
-**描述**: StockDzjyMrmx 东方财富-大宗交易-每日明细
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockDzjyMrmx("000001", "20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockDzjyMrmx(symbol, startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+StockDzjyMrmx 东方财富-大宗交易-每日明细 symbol: A股/B股/基金/债券 startDate: 开始日期 endDate: 结束日期
 
----
+[源码](../stock/stock_dzjy_full_em.go)
+
+<a id="stockdzjysctj"></a>
 
 ## StockDzjySctj
 
-**描述**: StockDzjySctj 东方财富-大宗交易-市场统计
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockDzjySctj()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockDzjySctj() (dataframe.DataFrame, error)
 ```
 
+StockDzjySctj 东方财富-大宗交易-市场统计
 
----
+[源码](../stock/stock_dzjy_full_em.go)
+
+<a id="stockdzjyyybpm"></a>
 
 ## StockDzjyYybPm
 
-**描述**: StockDzjyYybPm 东方财富-大宗交易-营业部排名
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockDzjyYybPm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockDzjyYybPm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockDzjyYybPm 东方财富-大宗交易-营业部排名
 
----
+[源码](../stock/stock_dzjy_em.go)
+
+<a id="stockfundem"></a>
 
 ## StockFundEm
 
-**描述**: StockFundEm 东方财富-股票资金流向
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockFundEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockFundEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockFundEm 东方财富-股票资金流向
 
----
+[源码](../stock/stock_fund_em.go)
+
+<a id="stockfundflowem"></a>
 
 ## StockFundFlowEm
 
-**描述**: StockFundFlowEm 东方财富-板块资金流向
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| sector | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockFundFlowEm("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockFundFlowEm(sector string) (dataframe.DataFrame, error)
 ```
 
+StockFundFlowEm 东方财富-板块资金流向
 
----
+[源码](../stock/stock_fund_em.go)
+
+<a id="stockfundholdem"></a>
 
 ## StockFundHoldEm
 
-**描述**: StockFundHoldEm 东方财富-基金持股
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockFundHoldEm("000001", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockFundHoldEm(symbol, date string) (dataframe.DataFrame, error)
 ```
 
+StockFundHoldEm 东方财富-基金持股
 
----
+[源码](../stock/stock_fund_hold.go)
+
+<a id="stockfundholdrankem"></a>
 
 ## StockFundHoldRankEm
 
-**描述**: StockFundHoldRankEm 东方财富-基金持股排名
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockFundHoldRankEm("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockFundHoldRankEm(date string) (dataframe.DataFrame, error)
 ```
 
+StockFundHoldRankEm 东方财富-基金持股排名
 
----
+[源码](../stock/stock_fund_hold.go)
+
+<a id="stockgsrlem"></a>
 
 ## StockGsrlEm
 
-**描述**: StockGsrlEm 东方财富-高送转
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockGsrlEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockGsrlEm() (dataframe.DataFrame, error)
 ```
 
+StockGsrlEm 东方财富-高送转
 
----
+[源码](../stock/stock_cg_em.go)
+
+<a id="stockgsrlgsdtem"></a>
 
 ## StockGsrlGsdtEm
 
-**描述**: StockGsrlGsdtEm 东方财富网-数据中心-股市日历-公司动态
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockGsrlGsdtEm("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockGsrlGsdtEm(date string) (dataframe.DataFrame, error)
 ```
 
+StockGsrlGsdtEm 东方财富网-数据中心-股市日历-公司动态 date: 交易日 YYYYMMDD
 
----
+[源码](../stock/stock_gsrl_em.go)
+
+<a id="stockhkcompanyprofileem"></a>
 
 ## StockHkCompanyProfileEm
 
-**描述**: StockHkCompanyProfileEm 东方财富-港股-公司概况
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkCompanyProfileEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkCompanyProfileEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkCompanyProfileEm 东方财富-港股-公司概况
 
----
+[源码](../stock/stock_hk_profile_em.go)
+
+<a id="stockhkcomparisonem"></a>
 
 ## StockHkComparisonEm
 
-**描述**: StockHkComparisonEm 东方财富-港股对比
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbols | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkComparisonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkComparisonEm(symbols string) (dataframe.DataFrame, error)
 ```
 
+StockHkComparisonEm 东方财富-港股对比
 
----
+[源码](../stock/stock_comparison.go)
+
+<a id="stockhkdailyem"></a>
 
 ## StockHkDailyEm
 
-**描述**: StockHkDailyEm 获取港股历史K线（东方财富数据源）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| code | string | 股票/基金代码 |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkDailyEm("000001", "20230101", "20230101", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkDailyEm(code, startDate, endDate, adjust string) ([]StockKLine, error)
 ```
 
+StockHkDailyEm 获取港股历史K线（东方财富数据源）
 
----
+参数:
+
+  - code: 港股代码，如 "00700"
+  - startDate: 开始日期，格式 "20240101"
+  - endDate: 结束日期，格式 "20240131"
+  - adjust: 复权类型，"qfq"(前复权), "hfq"(后复权), ""(不复权)
+
+返回:
+
+  - \[]StockKLine: K线数据列表
+  - error: 错误信息
+
+[源码](../stock/stock_hk.go)
+
+<a id="stockhkdividendpayoutem"></a>
 
 ## StockHkDividendPayoutEm
 
-**描述**: StockHkDividendPayoutEm 东方财富-港股-派息记录
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkDividendPayoutEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkDividendPayoutEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkDividendPayoutEm 东方财富-港股-派息记录
 
----
+[源码](../stock/stock_hk_profile_em.go)
+
+<a id="stockhkfamousem"></a>
 
 ## StockHkFamousEm
 
-**描述**: StockHkFamousEm 东方财富-港股知名股票
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkFamousEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkFamousEm() (dataframe.DataFrame, error)
 ```
 
+StockHkFamousEm 东方财富-港股知名股票
 
----
+[源码](../stock/stock_hk_famous.go)
+
+<a id="stockhkfamoussina"></a>
 
 ## StockHkFamousSina
 
-**描述**: StockHkFamousSina 新浪港股知名股票
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkFamousSina("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkFamousSina(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkFamousSina 新浪港股知名股票
 
----
+[源码](../stock/stock_hk_sina.go)
+
+<a id="stockhkfhpxdetailths"></a>
 
 ## StockHkFhpxDetailThs
 
-**描述**: StockHkFhpxDetailThs 同花顺-港股-分红派息详情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkFhpxDetailThs("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkFhpxDetailThs(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkFhpxDetailThs 同花顺-港股-分红派息详情 symbol: 股票代码
 
----
+[源码](../stock/stock_hk_fhpx_ths.go)
+
+<a id="stockhkfhpxths"></a>
 
 ## StockHkFhpxThs
 
-**描述**: StockHkFhpxThs 同花顺-港股分红派息
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkFhpxThs()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkFhpxThs() (dataframe.DataFrame, error)
 ```
 
+StockHkFhpxThs 同花顺-港股分红派息
 
----
+[源码](../stock/stock_stop.go)
+
+<a id="stockhkfinancialindicatorem"></a>
 
 ## StockHkFinancialIndicatorEm
 
-**描述**: StockHkFinancialIndicatorEm 东方财富-港股-财务指标
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkFinancialIndicatorEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkFinancialIndicatorEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkFinancialIndicatorEm 东方财富-港股-财务指标
 
----
+[源码](../stock/stock_hk_profile_em.go)
+
+<a id="stockhkgrowthcomparisonem"></a>
 
 ## StockHkGrowthComparisonEm
 
-**描述**: StockHkGrowthComparisonEm 东方财富-港股-成长能力对比
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkGrowthComparisonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkGrowthComparisonEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkGrowthComparisonEm 东方财富-港股-成长能力对比
 
----
+[源码](../stock/stock_hk_profile_em.go)
+
+<a id="stockhkhistsina"></a>
 
 ## StockHkHistSina
 
-**描述**: StockHkHistSina 新浪港股历史数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkHistSina("000001", "daily", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkHistSina(symbol, period, adjust string) (dataframe.DataFrame, error)
 ```
 
+StockHkHistSina 新浪港股历史数据
 
----
+[源码](../stock/stock_hk_sina.go)
+
+<a id="stockhkhotrankem"></a>
 
 ## StockHkHotRankEm
 
-**描述**: StockHkHotRankEm 东方财富-港股热门排名
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkHotRankEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkHotRankEm() (dataframe.DataFrame, error)
 ```
 
+StockHkHotRankEm 东方财富-港股热门排名
 
----
+[源码](../stock/stock_stop.go)
+
+<a id="stockhkminutesina"></a>
 
 ## StockHkMinuteSina
 
-**描述**: StockHkMinuteSina 新浪港股分时数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkMinuteSina("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkMinuteSina(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkMinuteSina 新浪港股分时数据
 
----
+[源码](../stock/stock_hk_sina.go)
+
+<a id="stockhkscalecomparisonem"></a>
 
 ## StockHkScaleComparisonEm
 
-**描述**: StockHkScaleComparisonEm 东方财富-港股-规模对比
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkScaleComparisonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkScaleComparisonEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkScaleComparisonEm 东方财富-港股-规模对比
 
----
+[源码](../stock/stock_hk_profile_em.go)
+
+<a id="stockhksecurityprofileem"></a>
 
 ## StockHkSecurityProfileEm
 
-**描述**: StockHkSecurityProfileEm 东方财富-港股-证券资料
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkSecurityProfileEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkSecurityProfileEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkSecurityProfileEm 东方财富-港股-证券资料
 
----
+[源码](../stock/stock_hk_profile_em.go)
+
+<a id="stockhkspotem"></a>
 
 ## StockHkSpotEm
 
-**描述**: StockHkSpotEm 获取港股实时行情（东方财富数据源）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkSpotEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkSpotEm() ([]HKStockQuote, error)
 ```
 
+StockHkSpotEm 获取港股实时行情（东方财富数据源）
 
----
+返回:
+
+  - \[]HKStockQuote: 港股行情列表
+  - error: 错误信息
+
+[源码](../stock/stock_hk.go)
+
+<a id="stockhkspotsina"></a>
 
 ## StockHkSpotSina
 
-**描述**: StockHkSpotSina 新浪港股实时行情
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkSpotSina()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkSpotSina() (dataframe.DataFrame, error)
 ```
 
+StockHkSpotSina 新浪港股实时行情
 
----
+[源码](../stock/stock_hk_sina.go)
+
+<a id="stockhkvaluationcomparisonem"></a>
 
 ## StockHkValuationComparisonEm
 
-**描述**: StockHkValuationComparisonEm 东方财富-港股-估值对比
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHkValuationComparisonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHkValuationComparisonEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHkValuationComparisonEm 东方财富-港股-估值对比
 
----
+[源码](../stock/stock_hk_profile_em.go)
+
+<a id="stockholdchangecninfo"></a>
 
 ## StockHoldChangeCninfo
 
-**描述**: StockHoldChangeCninfo 巨潮资讯-持股变动
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHoldChangeCninfo("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHoldChangeCninfo(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHoldChangeCninfo 巨潮资讯-持股变动
 
----
+[源码](../stock/stock_hold_change_em.go)
+
+<a id="stockholdcontrolcninfo"></a>
 
 ## StockHoldControlCninfo
 
-**描述**: StockHoldControlCninfo 巨潮资讯-实际控制人
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHoldControlCninfo("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHoldControlCninfo(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHoldControlCninfo 巨潮资讯-实际控制人
 
----
+[源码](../stock/stock_hold_control_cninfo.go)
+
+<a id="stockholdcontrolem"></a>
 
 ## StockHoldControlEm
 
-**描述**: StockHoldControlEm 东方财富-实际控制人
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHoldControlEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHoldControlEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHoldControlEm 东方财富-实际控制人
 
----
+[源码](../stock/stock_share_hold.go)
+
+<a id="stockholdmanagementdetailcninfo"></a>
 
 ## StockHoldManagementDetailCninfo
 
-**描述**: StockHoldManagementDetailCninfo 巨潮资讯-高管持股明细
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHoldManagementDetailCninfo("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHoldManagementDetailCninfo(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHoldManagementDetailCninfo 巨潮资讯-高管持股明细
 
----
+[源码](../stock/stock_hold_change_em.go)
+
+<a id="stockholdmanagementpersonem"></a>
 
 ## StockHoldManagementPersonEm
 
-**描述**: StockHoldManagementPersonEm 东方财富-高管人员持股
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHoldManagementPersonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHoldManagementPersonEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHoldManagementPersonEm 东方财富-高管人员持股
 
----
+[源码](../stock/stock_hold_change_em.go)
+
+<a id="stockholdnumcninfo"></a>
 
 ## StockHoldNumCninfo
 
-**描述**: StockHoldNumCninfo 巨潮资讯-股东人数
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHoldNumCninfo("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHoldNumCninfo(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHoldNumCninfo 巨潮资讯-股东人数
 
----
+[源码](../stock/stock_share_hold.go)
+
+<a id="stockholdnumcninfodetail"></a>
 
 ## StockHoldNumCninfoDetail
 
-**描述**: StockHoldNumCninfoDetail 巨潮资讯-股东人数详细
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHoldNumCninfoDetail("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHoldNumCninfoDetail(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHoldNumCninfoDetail 巨潮资讯-股东人数详细
 
----
+[源码](../stock/stock_hold_control_cninfo.go)
+
+<a id="stockhotkeywordem"></a>
 
 ## StockHotKeywordEm
 
-**描述**: StockHotKeywordEm 东方财富-热门关键词
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHotKeywordEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHotKeywordEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHotKeywordEm 东方财富-热门关键词
 
----
+[源码](../stock/stock_hold_change_em.go)
+
+<a id="stockhotrankdetailem"></a>
 
 ## StockHotRankDetailEm
 
-**描述**: StockHotRankDetailEm 东方财富-热度排名详情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHotRankDetailEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHotRankDetailEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHotRankDetailEm 东方财富-热度排名详情
 
----
+[源码](../stock/stock_hold_change_em.go)
+
+<a id="stockhotrankdetailrealtimeem"></a>
 
 ## StockHotRankDetailRealtimeEm
 
-**描述**: StockHotRankDetailRealtimeEm 东方财富-热度排名实时详情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHotRankDetailRealtimeEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHotRankDetailRealtimeEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHotRankDetailRealtimeEm 东方财富-热度排名实时详情
 
----
+[源码](../stock/stock_hold_change_em.go)
+
+<a id="stockhotrankem"></a>
 
 ## StockHotRankEm
 
-**描述**: StockHotRankEm 东方财富-热门排名
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHotRankEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHotRankEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHotRankEm 东方财富-热门排名
 
----
+[源码](../stock/stock_hot_rank_em.go)
+
+<a id="stockhotranklatestem"></a>
 
 ## StockHotRankLatestEm
 
-**描述**: StockHotRankLatestEm 东方财富-最新热度排名
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHotRankLatestEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHotRankLatestEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHotRankLatestEm 东方财富-最新热度排名
 
----
+[源码](../stock/stock_hold_change_em.go)
+
+<a id="stockhotrankrelateem"></a>
 
 ## StockHotRankRelateEm
 
-**描述**: StockHotRankRelateEm 东方财富-相关热度排名
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHotRankRelateEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHotRankRelateEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockHotRankRelateEm 东方财富-相关热度排名
 
----
+[源码](../stock/stock_hold_change_em.go)
+
+<a id="stockhotsearchbaidu"></a>
 
 ## StockHotSearchBaidu
 
-**描述**: StockHotSearchBaidu 百度股市通热搜
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHotSearchBaidu()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHotSearchBaidu() (dataframe.DataFrame, error)
 ```
 
+StockHotSearchBaidu 百度股市通热搜
 
----
+[源码](../stock/stock_hot_rank_em.go)
+
+<a id="stockhotupem"></a>
 
 ## StockHotUpEm
 
-**描述**: StockHotUpEm 东方财富-飙升榜
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHotUpEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHotUpEm() (dataframe.DataFrame, error)
 ```
 
+StockHotUpEm 东方财富-飙升榜
 
----
+[源码](../stock/stock_hot_rank_em.go)
+
+<a id="stockhsgtboardrank"></a>
 
 ## StockHsgtBoardRank
 
-**描述**: StockHsgtBoardRank 沪深港通板块排行
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHsgtBoardRank()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHsgtBoardRank() (dataframe.DataFrame, error)
 ```
 
+StockHsgtBoardRank 沪深港通板块排行
 
----
+[源码](../stock/stock_hsgt_em.go)
+
+<a id="stockhsgtholdstock"></a>
 
 ## StockHsgtHoldStock
 
-**描述**: StockHsgtHoldStock 沪深港通持股
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| market | string | - |
-| indicator | string | 指标类型 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHsgtHoldStock("", "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHsgtHoldStock(market, indicator string) (dataframe.DataFrame, error)
 ```
 
+StockHsgtHoldStock 沪深港通持股
 
----
+[源码](../stock/stock_hsgt_em.go)
+
+<a id="stockhsgtnorthnetflowin"></a>
 
 ## StockHsgtNorthNetFlowIn
 
-**描述**: StockHsgtNorthNetFlowIn 沪股通/深股通资金流向-北向资金净流入
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockHsgtNorthNetFlowIn()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockHsgtNorthNetFlowIn() (dataframe.DataFrame, error)
 ```
 
+StockHsgtNorthNetFlowIn 沪股通/深股通资金流向-北向资金净流入
 
----
+[源码](../stock/stock_hsgt_em.go)
+
+<a id="stockindividualfundflowem"></a>
 
 ## StockIndividualFundFlowEm
 
-**描述**: StockIndividualFundFlowEm 获取个股资金流向（东方财富数据源）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| code | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndividualFundFlowEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndividualFundFlowEm(code string) ([]FundFlow, error)
 ```
 
+StockIndividualFundFlowEm 获取个股资金流向（东方财富数据源）
 
----
+参数:
+
+  - code: 股票代码，如 "000001"
+
+返回:
+
+  - \[]FundFlow: 资金流向列表
+  - error: 错误信息
+
+[源码](../stock/stock_fund_flow_em.go)
+
+<a id="stockindividualfundflowrankem"></a>
 
 ## StockIndividualFundFlowRankEm
 
-**描述**: StockIndividualFundFlowRankEm 获取资金流向排行（东方财富数据源）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| indicator | string | 指标类型 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndividualFundFlowRankEm("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndividualFundFlowRankEm(indicator string) ([]FundFlow, error)
 ```
 
+StockIndividualFundFlowRankEm 获取资金流向排行（东方财富数据源）
 
----
+参数:
+
+  - indicator: 排行类型，"今日"/"3日"/"5日"/"10日"
+
+返回:
+
+  - \[]FundFlow: 资金流向排行列表
+  - error: 错误信息
+
+[源码](../stock/stock_fund_flow_em.go)
+
+<a id="stockindividualinfoem"></a>
 
 ## StockIndividualInfoEm
 
-**描述**: StockIndividualInfoEm 获取个股详细信息（东方财富数据源）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| code | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndividualInfoEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndividualInfoEm(code string) (*StockInfo, error)
 ```
 
+StockIndividualInfoEm 获取个股详细信息（东方财富数据源）
 
----
+参数:
+
+  - code: 股票代码，如 "000001"
+
+返回:
+
+  - \*StockInfo: 股票详细信息
+  - error: 错误信息
+
+[源码](../stock/stock_info.go)
+
+<a id="stockindustrycategory"></a>
 
 ## StockIndustryCategory
 
-**描述**: StockIndustryCategory 行业分类
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustryCategory("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustryCategory(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockIndustryCategory 行业分类
 
----
+[源码](../stock/stock_industry.go)
+
+<a id="stockindustrycninfo"></a>
 
 ## StockIndustryCninfo
 
-**描述**: StockIndustryCninfo 巨潮资讯-行业分类
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustryCninfo("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustryCninfo(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockIndustryCninfo 巨潮资讯-行业分类
 
----
+[源码](../stock/stock_industry_cninfo.go)
+
+<a id="stockindustryconst"></a>
 
 ## StockIndustryConst
 
-**描述**: StockIndustryConst 行业成分股
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustryConst("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustryConst(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockIndustryConst 行业成分股
 
----
+[源码](../stock/stock_industry.go)
+
+<a id="stockindustrype"></a>
 
 ## StockIndustryPe
 
-**描述**: StockIndustryPe 行业市盈率
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustryPe("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustryPe(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockIndustryPe 行业市盈率
 
----
+[源码](../stock/stock_industry.go)
+
+<a id="stockindustrypecninfo"></a>
 
 ## StockIndustryPeCninfo
 
-**描述**: StockIndustryPeCninfo 巨潮资讯-行业市盈率
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustryPeCninfo("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustryPeCninfo(date string) (dataframe.DataFrame, error)
 ```
 
+StockIndustryPeCninfo 巨潮资讯-行业市盈率
 
----
+[源码](../stock/stock_industry_cninfo.go)
+
+<a id="stockindustryperatiocninfo"></a>
 
 ## StockIndustryPeRatioCninfo
 
-**描述**: StockIndustryPeRatioCninfo 巨潮资讯-数据中心-行业市盈率
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustryPeRatioCninfo("000001", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustryPeRatioCninfo(symbol, date string) (dataframe.DataFrame, error)
 ```
 
+StockIndustryPeRatioCninfo 巨潮资讯-数据中心-行业市盈率 symbol: 行业分类 "证监会行业分类", "国证行业分类" date: 报告期 YYYYMMDD
 
----
+[源码](../stock/stock_industry_pe_cninfo.go)
+
+<a id="stockindustrysw"></a>
 
 ## StockIndustrySw
 
-**描述**: StockIndustrySw 申万行业分类
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustrySw()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustrySw() (dataframe.DataFrame, error)
 ```
 
+StockIndustrySw 申万行业分类
 
----
+[源码](../stock/stock_industry_cninfo.go)
+
+<a id="stockindustryswconstituent"></a>
 
 ## StockIndustrySwConstituent
 
-**描述**: StockIndustrySwConstituent 申万行业成分股
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustrySwConstituent("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustrySwConstituent(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockIndustrySwConstituent 申万行业成分股 symbol: 行业代码
 
----
+[源码](../stock/stock_industry_sw.go)
+
+<a id="stockindustryswdaily"></a>
 
 ## StockIndustrySwDaily
 
-**描述**: StockIndustrySwDaily 申万行业日行情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustrySwDaily("000001", "20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustrySwDaily(symbol, startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+StockIndustrySwDaily 申万行业日行情 symbol: 行业代码 startDate: 开始日期 YYYYMMDD endDate: 结束日期 YYYYMMDD
 
----
+[源码](../stock/stock_industry_sw.go)
+
+<a id="stockindustryswindex"></a>
 
 ## StockIndustrySwIndex
 
-**描述**: StockIndustrySwIndex 申万行业指数列表
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustrySwIndex()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustrySwIndex() (dataframe.DataFrame, error)
 ```
 
+StockIndustrySwIndex 申万行业指数列表
 
----
+[源码](../stock/stock_industry_sw.go)
+
+<a id="stockindustryswspot"></a>
 
 ## StockIndustrySwSpot
 
-**描述**: StockIndustrySwSpot 申万行业实时行情
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIndustrySwSpot()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIndustrySwSpot() (dataframe.DataFrame, error)
 ```
 
+StockIndustrySwSpot 申万行业实时行情
 
----
+[源码](../stock/stock_industry_sw.go)
+
+<a id="stockinfoacodenameem"></a>
 
 ## StockInfoACodeNameEm
 
-**描述**: StockInfoACodeNameEm 获取 A 股代码名称列表（东方财富数据源）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoACodeNameEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoACodeNameEm() ([]StockCodeName, error)
 ```
 
+StockInfoACodeNameEm 获取 A 股代码名称列表（东方财富数据源）
 
----
+返回:
+
+  - \[]StockCodeName: 股票代码名称列表
+  - error: 错误信息
+
+[源码](../stock/stock_info.go)
+
+<a id="stockinfobjnamecode"></a>
 
 ## StockInfoBjNameCode
 
-**描述**: StockInfoBjNameCode 北交所股票代码
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoBjNameCode()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoBjNameCode() (dataframe.DataFrame, error)
 ```
 
+StockInfoBjNameCode 北交所股票代码
 
----
+[源码](../stock/stock_info_extra_em.go)
+
+<a id="stockinfochangename"></a>
 
 ## StockInfoChangeName
 
-**描述**: StockInfoChangeName 股票更名历史
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoChangeName("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoChangeName(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockInfoChangeName 股票更名历史
 
----
+[源码](../stock/stock_info_extra_em.go)
+
+<a id="stockinfoem"></a>
 
 ## StockInfoEm
 
-**描述**: StockInfoEm 东方财富-股票信息
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockInfoEm 东方财富-股票信息
 
----
+[源码](../stock/stock_info_em.go)
+
+<a id="stockinfoemlist"></a>
 
 ## StockInfoEmList
 
-**描述**: StockInfoEmList 东方财富-股票列表
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| market | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoEmList("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoEmList(market string) (dataframe.DataFrame, error)
 ```
 
+StockInfoEmList 东方财富-股票列表
 
----
+[源码](../stock/stock_info_em.go)
+
+<a id="stockinfoshdelist"></a>
 
 ## StockInfoShDelist
 
-**描述**: StockInfoShDelist 上交所退市股票
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoShDelist()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoShDelist() (dataframe.DataFrame, error)
 ```
 
+StockInfoShDelist 上交所退市股票
 
----
+[源码](../stock/stock_info_extra_em.go)
+
+<a id="stockinfoshnamecode"></a>
 
 ## StockInfoShNameCode
 
-**描述**: StockInfoShNameCode 上交所股票代码
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoShNameCode("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoShNameCode(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockInfoShNameCode 上交所股票代码
 
----
+[源码](../stock/stock_info_extra_em.go)
+
+<a id="stockinfoszchangename"></a>
 
 ## StockInfoSzChangeName
 
-**描述**: StockInfoSzChangeName 深交所更名历史
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoSzChangeName("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoSzChangeName(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockInfoSzChangeName 深交所更名历史
 
----
+[源码](../stock/stock_info_extra_em.go)
+
+<a id="stockinfoszdelist"></a>
 
 ## StockInfoSzDelist
 
-**描述**: StockInfoSzDelist 深交所退市股票
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoSzDelist()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoSzDelist() (dataframe.DataFrame, error)
 ```
 
+StockInfoSzDelist 深交所退市股票
 
----
+[源码](../stock/stock_info_extra_em.go)
+
+<a id="stockinfosznamecode"></a>
 
 ## StockInfoSzNameCode
 
-**描述**: StockInfoSzNameCode 深交所股票代码
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockInfoSzNameCode("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockInfoSzNameCode(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockInfoSzNameCode 深交所股票代码
 
----
+[源码](../stock/stock_info_extra_em.go)
+
+<a id="stockintradayem"></a>
 
 ## StockIntradayEm
 
-**描述**: StockIntradayEm 获取个股日内分时数据（东方财富数据源）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| code | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIntradayEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIntradayEm(code string) ([]IntradayQuote, error)
 ```
 
+StockIntradayEm 获取个股日内分时数据（东方财富数据源）
 
----
+参数:
+
+  - code: 股票代码，如 "000001"
+
+返回:
+
+  - \[]IntradayQuote: 分时数据列表
+  - error: 错误信息
+
+[源码](../stock/stock_zh_a_spot_em.go)
+
+<a id="stockintradaysina"></a>
 
 ## StockIntradaySina
 
-**描述**: StockIntradaySina 新浪-分时数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIntradaySina("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIntradaySina(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockIntradaySina 新浪-分时数据
 
----
+[源码](../stock/stock_intraday.go)
+
+<a id="stockiposummarycninfo"></a>
 
 ## StockIpoSummaryCninfo
 
-**描述**: StockIpoSummaryCninfo 巨潮资讯-IPO汇总
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockIpoSummaryCninfo()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockIpoSummaryCninfo() (dataframe.DataFrame, error)
 ```
 
+StockIpoSummaryCninfo 巨潮资讯-IPO汇总
 
----
+[源码](../stock/stock_ipo_dividend.go)
+
+<a id="stockjsweibonlptime"></a>
 
 ## StockJsWeiboNlpTime
 
-**描述**: StockJsWeiboNlpTime 微博舆情时间数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockJsWeiboNlpTime()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockJsWeiboNlpTime() (map[string]interface{}, error)
 ```
 
+StockJsWeiboNlpTime 微博舆情时间数据
 
----
+[源码](../stock/stock_weibo_nlp.go)
+
+<a id="stockjsweiboreport"></a>
 
 ## StockJsWeiboReport
 
-**描述**: StockJsWeiboReport 微博舆情报告
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| timePeriod | string | 周期：daily/weekly/monthly |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockJsWeiboReport("daily")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockJsWeiboReport(timePeriod string) (dataframe.DataFrame, error)
 ```
 
+StockJsWeiboReport 微博舆情报告 timePeriod: 时间周期 "CNHOUR12", "CNDAY", "CNWEEK", "CNMONTH"
 
----
+[源码](../stock/stock_weibo_nlp.go)
+
+<a id="stockkcbreport"></a>
 
 ## StockKcbReport
 
-**描述**: StockKcbReport 科创板研报
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockKcbReport("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockKcbReport(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockKcbReport 科创板研报
 
----
+[源码](../stock/stock_comparison.go)
+
+<a id="stockmainfundflow"></a>
 
 ## StockMainFundFlow
 
-**描述**: StockMainFundFlow 主力资金流向
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockMainFundFlow()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockMainFundFlow() (dataframe.DataFrame, error)
 ```
 
+StockMainFundFlow 主力资金流向
 
----
+[源码](../stock/stock_info_extra_em.go)
+
+<a id="stockmarketactivity"></a>
 
 ## StockMarketActivity
 
-**描述**: StockMarketActivity 市场活跃度统计
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockMarketActivity()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockMarketActivity() (dataframe.DataFrame, error)
 ```
 
+StockMarketActivity 市场活跃度统计
 
----
+[源码](../stock/stock_summary.go)
+
+<a id="stockmarketfundflow"></a>
 
 ## StockMarketFundFlow
 
-**描述**: StockMarketFundFlow 市场资金流向
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockMarketFundFlow()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockMarketFundFlow() (dataframe.DataFrame, error)
 ```
 
+StockMarketFundFlow 市场资金流向
 
----
+[源码](../stock/stock_info_extra_em.go)
+
+<a id="stockmarketfundflowem"></a>
 
 ## StockMarketFundFlowEm
 
-**描述**: StockMarketFundFlowEm 获取大盘资金流向（东方财富数据源）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockMarketFundFlowEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockMarketFundFlowEm() ([]MarketFundFlow, error)
 ```
 
+StockMarketFundFlowEm 获取大盘资金流向（东方财富数据源）
 
----
+返回:
+
+  - \[]MarketFundFlow: 大盘资金流向列表
+  - error: 错误信息
+
+[源码](../stock/stock_fund_flow_em.go)
+
+<a id="stockmarketsummary"></a>
 
 ## StockMarketSummary
 
-**描述**: StockMarketSummary 市场汇总数据（沪深合计）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockMarketSummary()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockMarketSummary() (dataframe.DataFrame, error)
 ```
 
+StockMarketSummary 市场汇总数据（沪深合计）
 
----
+[源码](../stock/stock_summary.go)
+
+<a id="stocknewcninfo"></a>
 
 ## StockNewCninfo
 
-**描述**: StockNewCninfo 巨潮资讯-新股发行
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockNewCninfo()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockNewCninfo() (dataframe.DataFrame, error)
 ```
 
+StockNewCninfo 巨潮资讯-新股发行
 
----
+[源码](../stock/stock_ipo_dividend.go)
+
+<a id="stocknewghcninfo"></a>
 
 ## StockNewGhCninfo
 
-**描述**: StockNewGhCninfo 巨潮资讯-新股过会数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockNewGhCninfo()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockNewGhCninfo() (dataframe.DataFrame, error)
 ```
 
+StockNewGhCninfo 巨潮资讯-新股过会数据
 
----
+[源码](../stock/stock_new_cninfo.go)
+
+<a id="stocknewipocninfo"></a>
 
 ## StockNewIpoCninfo
 
-**描述**: StockNewIpoCninfo 巨潮资讯-新股IPO数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockNewIpoCninfo()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockNewIpoCninfo() (dataframe.DataFrame, error)
 ```
 
+StockNewIpoCninfo 巨潮资讯-新股IPO数据
 
----
+[源码](../stock/stock_new_cninfo.go)
+
+<a id="stocknewscx"></a>
 
 ## StockNewsCx
 
-**描述**: StockNewsCx 财联社-电报
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockNewsCx("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockNewsCx(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockNewsCx 财联社-电报 symbol: 新闻类型 "全部", "A股", "港股", "美股", "基金", "外汇"
 
----
+[源码](../stock/stock_news_cx.go)
+
+<a id="stocknewsem"></a>
 
 ## StockNewsEm
 
-**描述**: StockNewsEm 东方财富-股票新闻
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockNewsEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockNewsEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockNewsEm 东方财富-股票新闻
 
----
+[源码](../stock/stock_xq.go)
+
+<a id="stockprofilecninfo"></a>
 
 ## StockProfileCninfo
 
-**描述**: StockProfileCninfo 巨潮资讯-公司档案
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockProfileCninfo("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockProfileCninfo(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockProfileCninfo 巨潮资讯-公司档案
 
----
+[源码](../stock/stock_industry_cninfo.go)
+
+<a id="stockprofiledetailem"></a>
 
 ## StockProfileDetailEm
 
-**描述**: StockProfileDetailEm 东方财富-股票详细档案
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockProfileDetailEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockProfileDetailEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockProfileDetailEm 东方财富-股票详细档案
 
----
+[源码](../stock/stock_profile_em.go)
+
+<a id="stockprofileem"></a>
 
 ## StockProfileEm
 
-**描述**: StockProfileEm 东方财富-股票档案
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockProfileEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockProfileEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockProfileEm 东方财富-股票档案
 
----
+[源码](../stock/stock_profile_em.go)
+
+<a id="stockqsjyem"></a>
 
 ## StockQsJyEm
 
-**描述**: StockQsJyEm 东方财富-强势股票
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockQsJyEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockQsJyEm() (dataframe.DataFrame, error)
 ```
 
+StockQsJyEm 东方财富-强势股票
 
----
+[源码](../stock/stock_zh_a_special.go)
+
+<a id="stockrankforecast"></a>
 
 ## StockRankForecast
 
-**描述**: StockRankForecast 机构评级预测
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockRankForecast("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockRankForecast(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockRankForecast 机构评级预测
 
----
+[源码](../stock/stock_comparison.go)
+
+<a id="stockrankforecastcninfo"></a>
 
 ## StockRankForecastCninfo
 
-**描述**: StockRankForecastCninfo 巨潮资讯-数据中心-评级预测
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockRankForecastCninfo("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockRankForecastCninfo(date string) (dataframe.DataFrame, error)
 ```
 
+StockRankForecastCninfo 巨潮资讯-数据中心-评级预测 date: 日期 YYYYMMDD
 
----
+[源码](../stock/stock_rank_forecast.go)
+
+<a id="stockrepurchaseem"></a>
 
 ## StockRepurchaseEm
 
-**描述**: StockRepurchaseEm 东方财富-股票回购
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockRepurchaseEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockRepurchaseEm() (dataframe.DataFrame, error)
 ```
 
+StockRepurchaseEm 东方财富-股票回购
 
----
+[源码](../stock/stock_ipo_dividend.go)
+
+<a id="stocksectorcodenameem"></a>
 
 ## StockSectorCodeNameEm
 
-**描述**: StockSectorCodeNameEm 获取板块代码名称列表（东方财富数据源）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| sectorType | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockSectorCodeNameEm("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockSectorCodeNameEm(sectorType string) ([]StockCodeName, error)
 ```
 
+StockSectorCodeNameEm 获取板块代码名称列表（东方财富数据源）
 
----
+参数:
+
+  - sectorType: 板块类型，"concept"(概念板块) 或 "industry"(行业板块)
+
+返回:
+
+  - \[]StockCodeName: 板块代码名称列表
+  - error: 错误信息
+
+[源码](../stock/stock_info.go)
+
+<a id="stocksharechangecninfo"></a>
 
 ## StockShareChangeCninfo
 
-**描述**: StockShareChangeCninfo 巨潮资讯-股本变动
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockShareChangeCninfo("000001", "20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockShareChangeCninfo(symbol, startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+StockShareChangeCninfo 巨潮资讯-股本变动 symbol: 股票代码 startDate: 开始日期 YYYYMMDD endDate: 结束日期 YYYYMMDD
 
----
+[源码](../stock/stock_share_changes_cninfo.go)
+
+<a id="stocksharechangesem"></a>
 
 ## StockShareChangesEm
 
-**描述**: StockShareChangesEm 东方财富-股本变动
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockShareChangesEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockShareChangesEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockShareChangesEm 东方财富-股本变动
 
----
+[源码](../stock/stock_share_hold.go)
+
+<a id="stockshareholdem"></a>
 
 ## StockShareHoldEm
 
-**描述**: StockShareHoldEm 东方财富-股东持股
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockShareHoldEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockShareHoldEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockShareHoldEm 东方财富-股东持股
 
----
+[源码](../stock/stock_share_hold.go)
+
+<a id="stockssesummary"></a>
 
 ## StockSseSummary
 
-**描述**: StockSseSummary 上交所市场汇总数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockSseSummary()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockSseSummary() (dataframe.DataFrame, error)
 ```
 
+StockSseSummary 上交所市场汇总数据
 
----
+[源码](../stock/stock_summary.go)
+
+<a id="stockstopem"></a>
 
 ## StockStopEm
 
-**描述**: StockStopEm 东方财富-停牌股票
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockStopEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockStopEm() (dataframe.DataFrame, error)
 ```
 
+StockStopEm 东方财富-停牌股票
 
----
+[源码](../stock/stock_stop.go)
+
+<a id="stockszsesummary"></a>
 
 ## StockSzseSummary
 
-**描述**: StockSzseSummary 深交所市场汇总数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockSzseSummary()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockSzseSummary() (dataframe.DataFrame, error)
 ```
 
+StockSzseSummary 深交所市场汇总数据
 
----
+[源码](../stock/stock_summary.go)
+
+<a id="stockusdailyem"></a>
 
 ## StockUsDailyEm
 
-**描述**: StockUsDailyEm 获取美股历史K线（东方财富数据源）
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| code | string | 股票/基金代码 |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsDailyEm("000001", "20230101", "20230101", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsDailyEm(code, startDate, endDate, adjust string) ([]StockKLine, error)
 ```
 
+StockUsDailyEm 获取美股历史K线（东方财富数据源）
 
----
+参数:
+
+  - code: 美股代码，如 "AAPL"
+  - startDate: 开始日期，格式 "20240101"
+  - endDate: 结束日期，格式 "20240131"
+  - adjust: 复权类型，"qfq"(前复权), "hfq"(后复权), ""(不复权)
+
+返回:
+
+  - \[]StockKLine: K线数据列表
+  - error: 错误信息
+
+[源码](../stock/stock_us.go)
+
+<a id="stockusfamousem"></a>
 
 ## StockUsFamousEm
 
-**描述**: StockUsFamousEm 东方财富-美股知名股票
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsFamousEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsFamousEm() (dataframe.DataFrame, error)
 ```
 
+StockUsFamousEm 东方财富-美股知名股票
 
----
+[源码](../stock/stock_us_famous.go)
+
+<a id="stockusfamoussina"></a>
 
 ## StockUsFamousSina
 
-**描述**: StockUsFamousSina 新浪美股知名股票
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsFamousSina("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsFamousSina(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockUsFamousSina 新浪美股知名股票
 
----
+[源码](../stock/stock_us_sina.go)
+
+<a id="stockushistsina"></a>
 
 ## StockUsHistSina
 
-**描述**: StockUsHistSina 新浪美股历史数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsHistSina("000001", "daily", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsHistSina(symbol, period, adjust string) (dataframe.DataFrame, error)
 ```
 
+StockUsHistSina 新浪美股历史数据
 
----
+[源码](../stock/stock_us_sina.go)
+
+<a id="stockusjs"></a>
 
 ## StockUsJs
 
-**描述**: StockUsJs 新浪美股JavaScript数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsJs("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsJs(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockUsJs 新浪美股JavaScript数据
 
----
+[源码](../stock/stock_us_js.go)
+
+<a id="stockusjssina"></a>
 
 ## StockUsJsSina
 
-**描述**: StockUsJsSina 新浪美股JavaScript数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsJsSina("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsJsSina(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockUsJsSina 新浪美股JavaScript数据
 
----
+[源码](../stock/stock_tick_tx.go)
+
+<a id="stockuspink"></a>
 
 ## StockUsPink
 
-**描述**: StockUsPink 美股粉单市场
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsPink()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsPink() (dataframe.DataFrame, error)
 ```
 
+StockUsPink 美股粉单市场
 
----
+[源码](../stock/stock_us_pink.go)
+
+<a id="stockuspinksina"></a>
 
 ## StockUsPinkSina
 
-**描述**: StockUsPinkSina 新浪美股粉单市场
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsPinkSina()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsPinkSina() (dataframe.DataFrame, error)
 ```
 
+StockUsPinkSina 新浪美股粉单市场
 
----
+[源码](../stock/stock_us_sina.go)
+
+<a id="stockusspotem"></a>
 
 ## StockUsSpotEm
 
-**描述**: StockUsSpotEm 获取美股实时行情（东方财富数据源）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsSpotEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsSpotEm() ([]USStockQuote, error)
 ```
 
+StockUsSpotEm 获取美股实时行情（东方财富数据源）
 
----
+返回:
+
+  - \[]USStockQuote: 美股行情列表
+  - error: 错误信息
+
+[源码](../stock/stock_us.go)
+
+<a id="stockusspotsina"></a>
 
 ## StockUsSpotSina
 
-**描述**: StockUsSpotSina 新浪美股实时行情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockUsSpotSina("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockUsSpotSina(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockUsSpotSina 新浪美股实时行情
 
----
+[源码](../stock/stock_us_sina.go)
+
+<a id="stockweibonlp"></a>
 
 ## StockWeiboNlp
 
-**描述**: StockWeiboNlp 微博股票情感分析
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockWeiboNlp("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockWeiboNlp(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockWeiboNlp 微博股票情感分析
 
----
+[源码](../stock/stock_xq.go)
+
+<a id="stockxqcomments"></a>
 
 ## StockXqComments
 
-**描述**: StockXqComments 雪球-股票评论
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockXqComments("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockXqComments(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockXqComments 雪球-股票评论
 
----
+[源码](../stock/stock_xq.go)
+
+<a id="stockxqhot"></a>
 
 ## StockXqHot
 
-**描述**: StockXqHot 雪球-热门股票
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockXqHot()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockXqHot() (dataframe.DataFrame, error)
 ```
 
+StockXqHot 雪球-热门股票
 
----
+[源码](../stock/stock_xq.go)
+
+<a id="stockzbpoolem"></a>
 
 ## StockZbPoolEm
 
-**描述**: StockZbPoolEm 东方财富-炸板池
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZbPoolEm("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZbPoolEm(date string) (dataframe.DataFrame, error)
 ```
 
+StockZbPoolEm 东方财富-炸板池
 
----
+[源码](../stock/stock_zh_a_special.go)
+
+<a id="stockzhahist"></a>
 
 ## StockZhAHist
 
-**描述**: StockZhAHist 获取 A 股历史 K 线数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| code | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhAHist("000001", "daily", "20230101", "20230101", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhAHist(code, period, startDate, endDate, adjust string) ([]StockKLine, error)
 ```
 
+StockZhAHist 获取 A 股历史 K 线数据
 
----
+参数:
+
+  - code: 股票代码，如 "000001"
+  - period: 周期，"daily"(日K), "weekly"(周K), "monthly"(月K)
+  - startDate: 开始日期，格式 "20240101"
+  - endDate: 结束日期，格式 "20240115"
+  - adjust: 复权类型，"qfq"(前复权), "hfq"(后复权), ""(不复权)
+
+返回:
+
+  - \[]StockKLine: K线数据列表
+  - error: 错误信息
+
+[源码](../stock/stock_zh_a_hist.go)
+
+<a id="stockzhahistsina"></a>
 
 ## StockZhAHistSina
 
-**描述**: StockZhAHistSina 新浪A股历史数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhAHistSina("000001", "daily", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhAHistSina(symbol, period, adjust string) (dataframe.DataFrame, error)
 ```
 
+StockZhAHistSina 新浪A股历史数据
 
----
+[源码](../stock/stock_zh_a_sina.go)
+
+<a id="stockzhaminutesina"></a>
 
 ## StockZhAMinuteSina
 
-**描述**: StockZhAMinuteSina 新浪A股分时数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhAMinuteSina("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhAMinuteSina(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockZhAMinuteSina 新浪A股分时数据
 
----
+[源码](../stock/stock_zh_a_sina.go)
+
+<a id="stockzhaspotem"></a>
 
 ## StockZhASpotEm
 
-**描述**: StockZhASpotEm 获取 A 股实时行情（东方财富数据源）
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhASpotEm()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhASpotEm() ([]StockQuote, error)
 ```
 
+StockZhASpotEm 获取 A 股实时行情（东方财富数据源）
 
----
+返回:
+
+  - \[]StockQuote: 股票行情列表
+  - error: 错误信息
+
+[源码](../stock/stock_zh_a_spot_em.go)
+
+<a id="stockzhaspotsina"></a>
 
 ## StockZhASpotSina
 
-**描述**: StockZhASpotSina 新浪A股实时行情
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhASpotSina()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhASpotSina() (dataframe.DataFrame, error)
 ```
 
+StockZhASpotSina 新浪A股实时行情
 
----
+[源码](../stock/stock_zh_a_sina.go)
+
+<a id="stockzhaticksina"></a>
 
 ## StockZhATickSina
 
-**描述**: StockZhATickSina 新浪A股逐笔数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhATickSina("000001", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhATickSina(symbol, date string) (dataframe.DataFrame, error)
 ```
 
+StockZhATickSina 新浪A股逐笔数据
 
----
+[源码](../stock/stock_zh_a_sina.go)
+
+<a id="stockzhaticktx"></a>
 
 ## StockZhATickTx
 
-**描述**: StockZhATickTx 腾讯-A股逐笔数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhATickTx("000001", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhATickTx(symbol, date string) (dataframe.DataFrame, error)
 ```
 
+StockZhATickTx 腾讯-A股逐笔数据
 
----
+[源码](../stock/stock_tick_tx.go)
+
+<a id="stockzhahdaily"></a>
 
 ## StockZhAhDaily
 
-**描述**: StockZhAhDaily A+H股历史行情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhAhDaily("000001", "20230101", "20230101", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhAhDaily(symbol, startDate, endDate, adjust string) (dataframe.DataFrame, error)
 ```
 
+StockZhAhDaily A+H股历史行情 symbol: 股票代码 startDate: 开始日期 YYYYMMDD endDate: 结束日期 YYYYMMDD adjust: 复权类型 "", "qfq", "hfq"
 
----
+[源码](../stock/stock_zh_ah_tx.go)
+
+<a id="stockzhahname"></a>
 
 ## StockZhAhName
 
-**描述**: StockZhAhName A+H股名称列表
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhAhName()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhAhName() (dataframe.DataFrame, error)
 ```
 
+StockZhAhName A+H股名称列表
 
----
+[源码](../stock/stock_zh_ah_tx.go)
+
+<a id="stockzhahspot"></a>
 
 ## StockZhAhSpot
 
-**描述**: StockZhAhSpot A+H股实时行情
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhAhSpot()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhAhSpot() (dataframe.DataFrame, error)
 ```
 
+StockZhAhSpot A+H股实时行情
 
----
+[源码](../stock/stock_zh_ah_tx.go)
+
+<a id="stockzhahtx"></a>
 
 ## StockZhAhTx
 
-**描述**: StockZhAhTx 腾讯-AH股对比
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhAhTx()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhAhTx() (dataframe.DataFrame, error)
 ```
 
+StockZhAhTx 腾讯-AH股对比
 
----
+[源码](../stock/stock_comparison.go)
+
+<a id="stockzhbhistsina"></a>
 
 ## StockZhBHistSina
 
-**描述**: StockZhBHistSina 新浪B股历史数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhBHistSina("000001", "daily", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhBHistSina(symbol, period, adjust string) (dataframe.DataFrame, error)
 ```
 
+StockZhBHistSina 新浪B股历史数据
 
----
+[源码](../stock/stock_zh_b_sina.go)
+
+<a id="stockzhbspotsina"></a>
 
 ## StockZhBSpotSina
 
-**描述**: StockZhBSpotSina 新浪B股实时行情
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhBSpotSina()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhBSpotSina() (dataframe.DataFrame, error)
 ```
 
+StockZhBSpotSina 新浪B股实时行情
 
----
+[源码](../stock/stock_zh_b_sina.go)
+
+<a id="stockzhcomparisonem"></a>
 
 ## StockZhComparisonEm
 
-**描述**: StockZhComparisonEm 东方财富-A股对比
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbols | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhComparisonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhComparisonEm(symbols string) (dataframe.DataFrame, error)
 ```
 
+StockZhComparisonEm 东方财富-A股对比
 
----
+[源码](../stock/stock_comparison.go)
+
+<a id="stockzhdupontcomparisonem"></a>
 
 ## StockZhDupontComparisonEm
 
-**描述**: StockZhDupontComparisonEm 东方财富-A股-个股-杜邦分析对比
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhDupontComparisonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhDupontComparisonEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockZhDupontComparisonEm 东方财富-A股-个股-杜邦分析对比 symbol: 股票代码
 
----
+[源码](../stock/stock_zh_comparison_em.go)
+
+<a id="stockzhgrowthcomparisonem"></a>
 
 ## StockZhGrowthComparisonEm
 
-**描述**: StockZhGrowthComparisonEm 东方财富-A股-个股-成长性对比
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhGrowthComparisonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhGrowthComparisonEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockZhGrowthComparisonEm 东方财富-A股-个股-成长性对比 symbol: 股票代码
 
----
+[源码](../stock/stock_zh_comparison_em.go)
+
+<a id="stockzhkcbhistsina"></a>
 
 ## StockZhKcbHistSina
 
-**描述**: StockZhKcbHistSina 新浪科创板历史数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhKcbHistSina("000001", "daily", "qfq")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhKcbHistSina(symbol, period, adjust string) (dataframe.DataFrame, error)
 ```
 
+StockZhKcbHistSina 新浪科创板历史数据
 
----
+[源码](../stock/stock_zh_kcb_sina.go)
+
+<a id="stockzhkcbspotsina"></a>
 
 ## StockZhKcbSpotSina
 
-**描述**: StockZhKcbSpotSina 新浪科创板实时行情
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhKcbSpotSina()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhKcbSpotSina() (dataframe.DataFrame, error)
 ```
 
+StockZhKcbSpotSina 新浪科创板实时行情
 
----
+[源码](../stock/stock_zh_kcb_sina.go)
+
+<a id="stockzhscalecomparisonem"></a>
 
 ## StockZhScaleComparisonEm
 
-**描述**: StockZhScaleComparisonEm 东方财富-A股-个股-规模对比
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhScaleComparisonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhScaleComparisonEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockZhScaleComparisonEm 东方财富-A股-个股-规模对比 symbol: 股票代码
 
----
+[源码](../stock/stock_zh_comparison_em.go)
+
+<a id="stockzhvaluationcomparisonem"></a>
 
 ## StockZhValuationComparisonEm
 
-**描述**: StockZhValuationComparisonEm 东方财富-A股-个股-估值对比
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZhValuationComparisonEm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZhValuationComparisonEm(symbol string) (dataframe.DataFrame, error)
 ```
 
+StockZhValuationComparisonEm 东方财富-A股-个股-估值对比 symbol: 股票代码
 
----
+[源码](../stock/stock_zh_comparison_em.go)
+
+<a id="stockztpoolem"></a>
 
 ## StockZtPoolEm
 
-**描述**: StockZtPoolEm 东方财富-涨停板池
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.StockZtPoolEm("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func StockZtPoolEm(date string) (dataframe.DataFrame, error)
 ```
 
+StockZtPoolEm 东方财富-涨停板池
 
----
+[源码](../stock/stock_zh_a_special.go)
+
+<a id="validatestockcode"></a>
 
 ## ValidateStockCode
 
-**描述**: ValidateStockCode 验证股票代码格式
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| code | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/stock"
-)
-
-func main() {
-	data, err := stock.ValidateStockCode("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func ValidateStockCode(code string) bool
 ```
 
+ValidateStockCode 验证股票代码格式
 
----
-
+[源码](../stock/cons.go)

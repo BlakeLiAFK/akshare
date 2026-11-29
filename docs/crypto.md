@@ -1,87 +1,52 @@
-# crypto 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 2 个接口
+# crypto
+
+[API 索引](README.md) · [Go 源码](../crypto) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [CryptoBitcoinCME](#cryptobitcoincme)
-- [CryptoBitcoinHoldReport](#cryptobitcoinholdreport)
+- [`CryptoBitcoinCME`](#cryptobitcoincme)
+- [`CryptoBitcoinHoldReport`](#cryptobitcoinholdreport)
 
----
+<a id="cryptobitcoincme"></a>
 
 ## CryptoBitcoinCME
 
-**描述**: CryptoBitcoinCME 芝加哥商业交易所-比特币成交量报告
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/crypto"
-)
-
-func main() {
-	data, err := crypto.CryptoBitcoinCME("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func CryptoBitcoinCME(date string) (dataframe.DataFrame, error)
 ```
 
+CryptoBitcoinCME 芝加哥商业交易所-比特币成交量报告
 
----
+参数:
+
+返回:
+
+  - dataframe.DataFrame: 比特币成交量报告数据
+  - error: 错误信息
+
+数据源: [https://datacenter.jin10.com/reportType/dc\_cme\_btc\_report](https://datacenter.jin10.com/reportType/dc_cme_btc_report)
+
+[源码](../crypto/crypto_bitcoin.go)
+
+<a id="cryptobitcoinholdreport"></a>
 
 ## CryptoBitcoinHoldReport
 
-**描述**: CryptoBitcoinHoldReport 金十数据-比特币持仓报告
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/crypto"
-)
-
-func main() {
-	data, err := crypto.CryptoBitcoinHoldReport()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func CryptoBitcoinHoldReport() (dataframe.DataFrame, error)
 ```
 
+CryptoBitcoinHoldReport 金十数据-比特币持仓报告
 
----
+参数:
 
+返回:
+
+  - dataframe.DataFrame: 比特币持仓报告数据
+  - error: 错误信息
+
+数据源: [https://datacenter.jin10.com/dc\_report?name=bitcoint](https://datacenter.jin10.com/dc_report?name=bitcoint)
+
+[源码](../crypto/crypto_bitcoin.go)

@@ -1,573 +1,256 @@
-# pro 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 14 个接口
+# pro
+
+[API 索引](README.md) · [Go 源码](../pro) · [维护说明](maintenance.md)
+
+## 用法示例
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/BlakeLiAFK/akshare/pro"
+)
+
+func main() {
+	// 预先配置 AKSHARE_TOKEN；不要把凭据写进源码。
+	client, err := pro.ProApi("")
+	if err != nil {
+		log.Fatal(err)
+	}
+	data, err := client.VarietyAll()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(data)
+}
+```
 
 ## 目录
 
-- [BrokerPositions](#brokerpositions)
-- [IndexInfo](#indexinfo)
-- [IndexKline](#indexkline)
-- [IndexMember](#indexmember)
-- [IndexWeights](#indexweights)
-- [LongPool](#longpool)
-- [NewDataApi](#newdataapi)
-- [ProApi](#proapi)
-- [Query](#query)
-- [QueryList](#querylist)
-- [SetToken](#settoken)
-- [ShortPool](#shortpool)
-- [VarietyAll](#varietyall)
-- [VarietyPositions](#varietypositions)
+- [`(*DataApi).BrokerPositions`](#dataapi-brokerpositions)
+- [`(*DataApi).IndexInfo`](#dataapi-indexinfo)
+- [`(*DataApi).IndexKline`](#dataapi-indexkline)
+- [`(*DataApi).IndexMember`](#dataapi-indexmember)
+- [`(*DataApi).IndexWeights`](#dataapi-indexweights)
+- [`(*DataApi).LongPool`](#dataapi-longpool)
+- [`(*DataApi).Query`](#dataapi-query)
+- [`(*DataApi).QueryList`](#dataapi-querylist)
+- [`(*DataApi).ShortPool`](#dataapi-shortpool)
+- [`(*DataApi).VarietyAll`](#dataapi-varietyall)
+- [`(*DataApi).VarietyPositions`](#dataapi-varietypositions)
+- [`NewDataApi`](#newdataapi)
+- [`ProApi`](#proapi)
+- [`SetToken`](#settoken)
 
----
+<a id="dataapi-brokerpositions"></a>
 
-## BrokerPositions
-
-**描述**: BrokerPositions 获取席位持仓数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| broker | string | - |
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
+## (*DataApi).BrokerPositions
 
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.BrokerPositions("", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func (d *DataApi) BrokerPositions(broker, date string) ([]map[string]interface{}, error)
 ```
 
+BrokerPositions 获取席位持仓数据
 
----
+[源码](../pro/client.go)
 
-## IndexInfo
+<a id="dataapi-indexinfo"></a>
 
-**描述**: IndexInfo 获取指数信息
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| indexID | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
+## (*DataApi).IndexInfo
 
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.IndexInfo("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func (d *DataApi) IndexInfo(indexID string) ([]map[string]interface{}, error)
 ```
 
+IndexInfo 获取指数信息
 
----
+[源码](../pro/client.go)
 
-## IndexKline
+<a id="dataapi-indexkline"></a>
 
-**描述**: IndexKline 获取指数行情数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| indexID | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
+## (*DataApi).IndexKline
 
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.IndexKline("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func (d *DataApi) IndexKline(indexID string) ([]map[string]interface{}, error)
 ```
 
+IndexKline 获取指数行情数据
 
----
+[源码](../pro/client.go)
 
-## IndexMember
+<a id="dataapi-indexmember"></a>
 
-**描述**: IndexMember 获取指数沉淀资金数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| indexID | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
+## (*DataApi).IndexMember
 
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.IndexMember("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func (d *DataApi) IndexMember(indexID string) ([]map[string]interface{}, error)
 ```
 
+IndexMember 获取指数沉淀资金数据
 
----
+[源码](../pro/client.go)
 
-## IndexWeights
+<a id="dataapi-indexweights"></a>
 
-**描述**: IndexWeights 获取指数权重数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| indexID | string | - |
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
+## (*DataApi).IndexWeights
 
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.IndexWeights("", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func (d *DataApi) IndexWeights(indexID, date string) ([]map[string]interface{}, error)
 ```
 
+IndexWeights 获取指数权重数据
 
----
+[源码](../pro/client.go)
 
-## LongPool
+<a id="dataapi-longpool"></a>
 
-**描述**: LongPool 获取龙虎牛熊多头合约池
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
+## (*DataApi).LongPool
 
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.LongPool("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func (d *DataApi) LongPool(date string) ([]map[string]interface{}, error)
 ```
 
+LongPool 获取龙虎牛熊多头合约池
 
----
+[源码](../pro/client.go)
+
+<a id="dataapi-query"></a>
+
+## (*DataApi).Query
+
+```go
+func (d *DataApi) Query(apiName string, kwargs ...string) (map[string]interface{}, error)
+```
+
+Query 通用查询接口
+
+参数:
+
+  - apiName: 需要调取的接口名称
+  - kwargs: 请求参数
+
+返回:
+
+  - map\[string]interface{}: 返回的JSON数据
+  - error: 错误信息
+
+[源码](../pro/client.go)
+
+<a id="dataapi-querylist"></a>
+
+## (*DataApi).QueryList
+
+```go
+func (d *DataApi) QueryList(apiName string, kwargs ...string) ([]map[string]interface{}, error)
+```
+
+QueryList 查询返回列表数据
+
+参数:
+
+  - apiName: 需要调取的接口名称
+  - kwargs: 请求参数
+
+返回:
+
+  - \[]map\[string]interface{}: 返回的列表数据
+  - error: 错误信息
+
+[源码](../pro/client.go)
+
+<a id="dataapi-shortpool"></a>
+
+## (*DataApi).ShortPool
+
+```go
+func (d *DataApi) ShortPool(date string) ([]map[string]interface{}, error)
+```
+
+ShortPool 获取龙虎牛熊空头合约池
+
+[源码](../pro/client.go)
+
+<a id="dataapi-varietyall"></a>
+
+## (*DataApi).VarietyAll
+
+```go
+func (d *DataApi) VarietyAll() ([]map[string]interface{}, error)
+```
+
+VarietyAll 获取商品列表数据
+
+[源码](../pro/client.go)
+
+<a id="dataapi-varietypositions"></a>
+
+## (*DataApi).VarietyPositions
+
+```go
+func (d *DataApi) VarietyPositions(symbol, date string) ([]map[string]interface{}, error)
+```
+
+VarietyPositions 获取合约持仓数据
+
+[源码](../pro/client.go)
+
+<a id="newdataapi"></a>
 
 ## NewDataApi
 
-**描述**: NewDataApi 创建新的数据API客户端
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| token | string | - |
-| timeout | int | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.NewDataApi("", 1)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func NewDataApi(token string, timeout int) *DataApi
 ```
 
+NewDataApi 创建新的数据API客户端
 
----
+参数:
+
+  - token: API接口TOKEN，用于用户认证
+  - timeout: 超时设置（秒），默认10秒
+
+返回:
+
+  - \*DataApi: 数据API客户端
+
+[源码](../pro/client.go)
+
+<a id="proapi"></a>
 
 ## ProApi
 
-**描述**: ProApi 初始化 pro API
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| token | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.ProApi("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func ProApi(token string) (*DataApi, error)
 ```
 
+ProApi 初始化 pro API
 
----
+第一次可以通过设置环境变量 AKSHARE\_TOKEN 来记录自己的token凭证 临时token可以通过本参数传入
 
-## Query
+参数:
 
-**描述**: Query 通用查询接口
+  - token: API token，为空则从环境变量或文件读取
 
-### 输入参数
+返回:
 
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| apiName | string | - |
-| kwargs | unknown | - |
+  - \*DataApi: 数据API客户端
+  - error: 错误信息
 
-### 输出参数
+[源码](../pro/data_pro.go)
 
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
-```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.Query("", nil)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
-```
-
-
----
-
-## QueryList
-
-**描述**: QueryList 查询返回列表数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| apiName | string | - |
-| kwargs | unknown | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
-```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.QueryList("", nil)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
-```
-
-
----
+<a id="settoken"></a>
 
 ## SetToken
 
-**描述**: SetToken 设置token到环境变量
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| token | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.SetToken("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func SetToken(token string) error
 ```
 
+SetToken 设置token到环境变量
 
----
-
-## ShortPool
-
-**描述**: ShortPool 获取龙虎牛熊空头合约池
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
-```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.ShortPool("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
-```
-
-
----
-
-## VarietyAll
-
-**描述**: VarietyAll 获取商品列表数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
-```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.VarietyAll()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
-```
-
-
----
-
-## VarietyPositions
-
-**描述**: VarietyPositions 获取合约持仓数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
-```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/pro"
-)
-
-func main() {
-	data, err := pro.VarietyPositions("000001", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
-```
-
-
----
-
+[源码](../pro/data_pro.go)

@@ -1,1705 +1,963 @@
-# bond 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 42 个接口
+# bond
+
+[API 索引](README.md) · [Go 源码](../bond) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [BondBuyBackHistEM](#bondbuybackhistem)
-- [BondCBAdjLogsJSL](#bondcbadjlogsjsl)
-- [BondCBIndexJSL](#bondcbindexjsl)
-- [BondCBJSL](#bondcbjsl)
-- [BondCBProfileSina](#bondcbprofilesina)
-- [BondCBRedeemJSL](#bondcbredeemjsl)
-- [BondCBSummarySina](#bondcbsummarysina)
-- [BondCashSummarySSE](#bondcashsummarysse)
-- [BondChinaCloseReturn](#bondchinaclosereturn)
-- [BondChinaYield](#bondchinayield)
-- [BondCompositeIndexCBond](#bondcompositeindexcbond)
-- [BondCorporateIssueCninfo](#bondcorporateissuecninfo)
-- [BondCovComparison](#bondcovcomparison)
-- [BondCovIssueCninfo](#bondcovissuecninfo)
-- [BondCovStockIssueCninfo](#bondcovstockissuecninfo)
-- [BondDealSummarySSE](#bonddealsummarysse)
-- [BondDebtNAFMII](#bonddebtnafmii)
-- [BondInfoCm](#bondinfocm)
-- [BondInfoCmQuery](#bondinfocmquery)
-- [BondInfoDetailCm](#bondinfodetailcm)
-- [BondLocalGovernmentIssueCninfo](#bondlocalgovernmentissuecninfo)
-- [BondNewCompositeIndexCBond](#bondnewcompositeindexcbond)
-- [BondSHBuyBackEM](#bondshbuybackem)
-- [BondSZBuyBackEM](#bondszbuybackem)
-- [BondSpotDeal](#bondspotdeal)
-- [BondSpotQuote](#bondspotquote)
-- [BondTreasureIssueCninfo](#bondtreasureissuecninfo)
-- [BondZHCovInfoTHS](#bondzhcovinfoths)
-- [BondZHHSDaily](#bondzhhsdaily)
-- [BondZHHSSpot](#bondzhhsspot)
-- [BondZHUSRate](#bondzhusrate)
-- [BondZhCov](#bondzhcov)
-- [BondZhCovInfo](#bondzhcovinfo)
-- [BondZhCovInfoThs](#bondzhcovinfoths)
-- [BondZhCovValueAnalysis](#bondzhcovvalueanalysis)
-- [BondZhHsCovDaily](#bondzhhscovdaily)
-- [BondZhHsCovMin](#bondzhhscovmin)
-- [BondZhHsCovPreMin](#bondzhhscovpremin)
-- [BondZhHsCovSpot](#bondzhhscovspot)
-- [BondZhUsRate](#bondzhusrate)
-- [MacroChinaBondPublic](#macrochinabondpublic)
-- [MacroChinaSwapRate](#macrochinaswaprate)
+- [`BondBuyBackHistEM`](#bondbuybackhistem)
+- [`BondCBAdjLogsJSL`](#bondcbadjlogsjsl)
+- [`BondCBIndexJSL`](#bondcbindexjsl)
+- [`BondCBJSL`](#bondcbjsl)
+- [`BondCBProfileSina`](#bondcbprofilesina)
+- [`BondCBRedeemJSL`](#bondcbredeemjsl)
+- [`BondCBSummarySina`](#bondcbsummarysina)
+- [`BondCashSummarySSE`](#bondcashsummarysse)
+- [`BondChinaCloseReturn`](#bondchinaclosereturn)
+- [`BondChinaYield`](#bondchinayield)
+- [`BondCompositeIndexCBond`](#bondcompositeindexcbond)
+- [`BondCorporateIssueCninfo`](#bondcorporateissuecninfo)
+- [`BondCovComparison`](#bondcovcomparison)
+- [`BondCovIssueCninfo`](#bondcovissuecninfo)
+- [`BondCovStockIssueCninfo`](#bondcovstockissuecninfo)
+- [`BondDealSummarySSE`](#bonddealsummarysse)
+- [`BondDebtNAFMII`](#bonddebtnafmii)
+- [`BondInfoCm`](#bondinfocm)
+- [`BondInfoCmQuery`](#bondinfocmquery)
+- [`BondInfoDetailCm`](#bondinfodetailcm)
+- [`BondLocalGovernmentIssueCninfo`](#bondlocalgovernmentissuecninfo)
+- [`BondNewCompositeIndexCBond`](#bondnewcompositeindexcbond)
+- [`BondSHBuyBackEM`](#bondshbuybackem)
+- [`BondSZBuyBackEM`](#bondszbuybackem)
+- [`BondSpotDeal`](#bondspotdeal)
+- [`BondSpotQuote`](#bondspotquote)
+- [`BondTreasureIssueCninfo`](#bondtreasureissuecninfo)
+- [`BondZHCovInfoTHS`](#bondzhcovinfoths)
+- [`BondZHHSDaily`](#bondzhhsdaily)
+- [`BondZHHSSpot`](#bondzhhsspot)
+- [`BondZHUSRate`](#bondzhusrate)
+- [`BondZhCov`](#bondzhcov)
+- [`BondZhCovInfo`](#bondzhcovinfo)
+- [`BondZhCovInfoThs`](#bondzhcovinfoths)
+- [`BondZhCovValueAnalysis`](#bondzhcovvalueanalysis)
+- [`BondZhHsCovDaily`](#bondzhhscovdaily)
+- [`BondZhHsCovMin`](#bondzhhscovmin)
+- [`BondZhHsCovPreMin`](#bondzhhscovpremin)
+- [`BondZhHsCovSpot`](#bondzhhscovspot)
+- [`BondZhUsRate`](#bondzhusrate)
+- [`MacroChinaBondPublic`](#macrochinabondpublic)
+- [`MacroChinaSwapRate`](#macrochinaswaprate)
 
----
+<a id="bondbuybackhistem"></a>
 
 ## BondBuyBackHistEM
 
-**描述**: BondBuyBackHistEM 质押式回购历史数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondBuyBackHistEM("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondBuyBackHistEM(symbol string) (dataframe.DataFrame, error)
 ```
 
+BondBuyBackHistEM 质押式回购历史数据
 
----
+获取东方财富网质押式回购历史K线数据
+
+参数:
+
+  - symbol: 质押式回购代码，如 "204001"(上证) 或 "131810"(深证)
+
+返回:
+
+  - dataframe.DataFrame: 包含历史K线数据
+  - error: 错误信息
+
+数据源: [https://quote.eastmoney.com/center/gridlist.html#bond\_sh\_buyback](https://quote.eastmoney.com/center/gridlist.html#bond_sh_buyback)
+
+[源码](../bond/bond_buy_back_em.go)
+
+<a id="bondcbadjlogsjsl"></a>
 
 ## BondCBAdjLogsJSL
 
-**描述**: BondCBAdjLogsJSL 集思录可转债转股价调整记录
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCBAdjLogsJSL("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCBAdjLogsJSL(symbol string) (dataframe.DataFrame, error)
 ```
 
+BondCBAdjLogsJSL 集思录可转债转股价调整记录
 
----
+获取集思录网站的可转债转股价调整记录
+
+参数:
+
+  - symbol: 可转债代码，如 "128013"
+
+返回:
+
+  - dataframe.DataFrame: 包含转股价调整记录，如果没有记录则返回空 DataFrame
+  - error: 错误信息
+
+数据源: [https://www.jisilu.cn/data/cbnew/#cb](https://www.jisilu.cn/data/cbnew/#cb)
+
+[源码](../bond/bond_jsl.go)
+
+<a id="bondcbindexjsl"></a>
 
 ## BondCBIndexJSL
 
-**描述**: BondCBIndexJSL 集思录可转债等权指数
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCBIndexJSL()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCBIndexJSL() (dataframe.DataFrame, error)
 ```
 
+BondCBIndexJSL 集思录可转债等权指数
 
----
+参数:
+
+返回:
+
+  - dataframe.DataFrame: 包含集思录可转债等权指数历史数据
+  - error: 错误信息
+
+数据源: [https://www.jisilu.cn/web/data/cb/index](https://www.jisilu.cn/web/data/cb/index)
+
+[源码](../bond/convertible.go)
+
+<a id="bondcbjsl"></a>
 
 ## BondCBJSL
 
-**描述**: BondCBJSL 集思录可转债列表
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| cookie | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCBJSL("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCBJSL(cookie string) (dataframe.DataFrame, error)
 ```
 
+BondCBJSL 集思录可转债列表
 
----
+获取集思录网站的可转债列表数据，包括现价、涨跌幅、转股价值等信息
+
+参数:
+
+  - cookie: 可选的浏览器 cookie，默认为空
+
+返回:
+
+  - dataframe.DataFrame: 包含可转债列表数据
+  - error: 错误信息
+
+数据源: [https://www.jisilu.cn/data/cbnew/#cb](https://www.jisilu.cn/data/cbnew/#cb)
+
+[源码](../bond/bond_jsl.go)
+
+<a id="bondcbprofilesina"></a>
 
 ## BondCBProfileSina
 
-**描述**: BondCBProfileSina 新浪财经可转债详情资料
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCBProfileSina("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCBProfileSina(symbol string) (dataframe.DataFrame, error)
 ```
 
+BondCBProfileSina 新浪财经可转债详情资料
 
----
+获取新浪财经网站的可转债详情资料
+
+参数:
+
+  - symbol: 带市场标识的转债代码，如 "sz128039"
+
+返回:
+
+  - dataframe.DataFrame: 包含可转债详情资料
+  - error: 错误信息
+
+数据源: [https://money.finance.sina.com.cn/bond/info/sz128039.html](https://money.finance.sina.com.cn/bond/info/sz128039.html)
+
+[源码](../bond/bond_sina.go)
+
+<a id="bondcbredeemjsl"></a>
 
 ## BondCBRedeemJSL
 
-**描述**: BondCBRedeemJSL 集思录可转债强赎数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCBRedeemJSL()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCBRedeemJSL() (dataframe.DataFrame, error)
 ```
 
+BondCBRedeemJSL 集思录可转债强赎数据
 
----
+获取集思录网站的可转债强赎数据，包括强赎触发价、强赎状态等信息
+
+参数:
+
+  - 无
+
+返回:
+
+  - dataframe.DataFrame: 包含可转债强赎数据
+  - error: 错误信息
+
+数据源: [https://www.jisilu.cn/data/cbnew/#redeem](https://www.jisilu.cn/data/cbnew/#redeem)
+
+[源码](../bond/bond_jsl.go)
+
+<a id="bondcbsummarysina"></a>
 
 ## BondCBSummarySina
 
-**描述**: BondCBSummarySina 新浪财经可转债债券概况
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCBSummarySina("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCBSummarySina(symbol string) (dataframe.DataFrame, error)
 ```
 
+BondCBSummarySina 新浪财经可转债债券概况
 
----
+获取新浪财经网站的可转债债券概况
+
+参数:
+
+  - symbol: 带市场标识的转债代码，如 "sh155255"
+
+返回:
+
+  - dataframe.DataFrame: 包含可转债债券概况
+  - error: 错误信息
+
+数据源: [https://money.finance.sina.com.cn/bond/quotes/sh155255.html](https://money.finance.sina.com.cn/bond/quotes/sh155255.html)
+
+[源码](../bond/bond_sina.go)
+
+<a id="bondcashsummarysse"></a>
 
 ## BondCashSummarySSE
 
-**描述**: BondCashSummarySSE 上交所债券现券汇总
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCashSummarySSE("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCashSummarySSE(date string) (dataframe.DataFrame, error)
 ```
 
+BondCashSummarySSE 上交所债券现券汇总
 
----
+获取上登债券信息网的债券现券市场概览数据
+
+参数:
+
+  - date: 指定日期，格式: "20210111"
+
+返回:
+
+  - dataframe.DataFrame: 包含债券现券汇总数据
+  - error: 错误信息
+
+数据源: [http://bond.sse.com.cn/data/statistics/overview/bondow/](http://bond.sse.com.cn/data/statistics/overview/bondow/)
+
+[源码](../bond/bond_summary.go)
+
+<a id="bondchinaclosereturn"></a>
 
 ## BondChinaCloseReturn
 
-**描述**: BondChinaCloseReturn 收盘收益率曲线历史数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondChinaCloseReturn("000001", "daily", "20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondChinaCloseReturn(symbol, period, startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+BondChinaCloseReturn 收盘收益率曲线历史数据
 
----
+获取中国外汇交易中心的收盘收益率曲线历史数据
+
+参数:
+
+  - symbol: 债券类型，如 "国债", "同业存单(AAA)" 等
+  - period: 期限间隔，可选值: "0.1", "0.5", "1"
+  - startDate: 开始日期，格式: "20231101"
+  - endDate: 结束日期，格式: "20231101"（结束日期和开始日期不要超过1个月）
+
+返回:
+
+  - dataframe.DataFrame: 包含收益率曲线历史数据
+  - error: 错误信息
+
+数据源: [https://www.chinamoney.com.cn/chinese/bkcurvclosedyhis/?bondType=CYCC000&reference=1](https://www.chinamoney.com.cn/chinese/bkcurvclosedyhis/?bondType=CYCC000&reference=1)
+
+[源码](../bond/bond_china_money.go)
+
+<a id="bondchinayield"></a>
 
 ## BondChinaYield
 
-**描述**: BondChinaYield 中国债券信息网-国债及其他债券收益率曲线
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondChinaYield("20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondChinaYield(startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+BondChinaYield 中国债券信息网-国债及其他债券收益率曲线
 
----
+获取中国债券信息网的国债及其他债券收益率曲线数据 注意: endDate - startDate 应该小于一年
+
+参数:
+
+  - startDate: 开始日期，格式: "20200204"
+  - endDate: 结束日期，格式: "20210124"
+
+返回:
+
+  - dataframe.DataFrame: 包含收益率曲线数据
+  - error: 错误信息
+
+数据源: [https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery](https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery)
+
+[源码](../bond/bond_china.go)
+
+<a id="bondcompositeindexcbond"></a>
 
 ## BondCompositeIndexCBond
 
-**描述**: BondCompositeIndexCBond 中债综合指数
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| indicator | string | 指标类型 |
-| period | string | 周期：daily/weekly/monthly |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCompositeIndexCBond("", "daily")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCompositeIndexCBond(indicator, period string) (dataframe.DataFrame, error)
 ```
 
+BondCompositeIndexCBond 中债综合指数
 
----
+获取中国债券信息网的中债综合指数数据
+
+参数:
+
+  - indicator: 指标类型，可选值见 indicatorMap
+  - period: 期限类型，可选值见 periodMap
+
+返回:
+
+  - dataframe.DataFrame: 包含指数历史数据
+  - error: 错误信息
+
+数据源: [https://yield.chinabond.com.cn/cbweb-mn/indices/single\_index\_query](https://yield.chinabond.com.cn/cbweb-mn/indices/single_index_query)
+
+[源码](../bond/bond_cbond.go)
+
+<a id="bondcorporateissuecninfo"></a>
 
 ## BondCorporateIssueCninfo
 
-**描述**: BondCorporateIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-企业债发行
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCorporateIssueCninfo("20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCorporateIssueCninfo(startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+BondCorporateIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-企业债发行
 
----
+参数:
+
+  - startDate: 开始统计时间，格式 "20210911"
+  - endDate: 结束统计时间，格式 "20211110"
+
+返回:
+
+  - dataframe.DataFrame: 企业债发行数据
+  - error: 错误信息
+
+数据源: [http://webapi.cninfo.com.cn/#/thematicStatistics](http://webapi.cninfo.com.cn/#/thematicStatistics)
+
+[源码](../bond/bond_issue_cninfo.go)
+
+<a id="bondcovcomparison"></a>
 
 ## BondCovComparison
 
-**描述**: BondCovComparison 东方财富网-行情中心-债券市场-可转债比价表
-
-**数据源**: https://quote.eastmoney.com/center/fullscreenlist.html#convertible_comparison
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCovComparison()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCovComparison() ([]BondCovComparisonItem, error)
 ```
 
+BondCovComparison 东方财富网-行情中心-债券市场-可转债比价表 [https://quote.eastmoney.com/center/fullscreenlist.html#convertible\_comparison](https://quote.eastmoney.com/center/fullscreenlist.html#convertible_comparison)
 
----
+[源码](../bond/bond_zh_cov.go)
+
+<a id="bondcovissuecninfo"></a>
 
 ## BondCovIssueCninfo
 
-**描述**: BondCovIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-可转债发行
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCovIssueCninfo("20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCovIssueCninfo(startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+BondCovIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-可转债发行
 
----
+参数:
+
+  - startDate: 开始统计时间，格式 "20210913"
+  - endDate: 结束统计时间，格式 "20211112"
+
+返回:
+
+  - dataframe.DataFrame: 可转债发行数据
+  - error: 错误信息
+
+数据源: [http://webapi.cninfo.com.cn/#/thematicStatistics](http://webapi.cninfo.com.cn/#/thematicStatistics)
+
+[源码](../bond/bond_issue_cninfo.go)
+
+<a id="bondcovstockissuecninfo"></a>
 
 ## BondCovStockIssueCninfo
 
-**描述**: BondCovStockIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-可转债转股
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondCovStockIssueCninfo()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondCovStockIssueCninfo() (dataframe.DataFrame, error)
 ```
 
+BondCovStockIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-可转债转股
 
----
+返回:
+
+  - dataframe.DataFrame: 可转债转股数据
+  - error: 错误信息
+
+数据源: [http://webapi.cninfo.com.cn/#/thematicStatistics](http://webapi.cninfo.com.cn/#/thematicStatistics)
+
+[源码](../bond/bond_issue_cninfo.go)
+
+<a id="bonddealsummarysse"></a>
 
 ## BondDealSummarySSE
 
-**描述**: BondDealSummarySSE 上交所债券成交汇总
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| date | string | 日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondDealSummarySSE("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondDealSummarySSE(date string) (dataframe.DataFrame, error)
 ```
 
+BondDealSummarySSE 上交所债券成交汇总
 
----
+获取上登债券信息网的债券成交概览数据
+
+参数:
+
+  - date: 指定日期，格式: "20210104"
+
+返回:
+
+  - dataframe.DataFrame: 包含债券成交汇总数据
+  - error: 错误信息
+
+数据源: [http://bond.sse.com.cn/data/statistics/overview/turnover/](http://bond.sse.com.cn/data/statistics/overview/turnover/)
+
+[源码](../bond/bond_summary.go)
+
+<a id="bonddebtnafmii"></a>
 
 ## BondDebtNAFMII
 
-**描述**: BondDebtNAFMII 银行间市场债务融资工具
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| page | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondDebtNAFMII("")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondDebtNAFMII(page string) (dataframe.DataFrame, error)
 ```
 
+BondDebtNAFMII 银行间市场债务融资工具
 
----
+获取中国银行间市场交易商协会的债务融资工具注册信息
+
+参数:
+
+  - page: 页码，如 "1"
+
+返回:
+
+  - dataframe.DataFrame: 包含债务融资工具注册信息
+  - error: 错误信息
+
+数据源: [http://zhuce.nafmii.org.cn/fans/publicQuery/manager](http://zhuce.nafmii.org.cn/fans/publicQuery/manager)
+
+[源码](../bond/bond_nafmii.go)
+
+<a id="bondinfocm"></a>
 
 ## BondInfoCm
 
-**描述**: BondInfoCm 中国外汇交易中心暨全国银行间同业拆借中心-数据-债券信息-信息查询
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| bondName | string | - |
-| bondCode | string | 股票/基金代码 |
-| bondIssue | string | - |
-| bondType | string | - |
-| couponType | string | - |
-| issueYear | string | - |
-| underwriter | string | - |
-| grade | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondInfoCm("", "000001", "", "", "", "", "", "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondInfoCm(bondName, bondCode, bondIssue, bondType, couponType, issueYear, underwriter, grade string) (dataframe.DataFrame, error)
 ```
 
+BondInfoCm 中国外汇交易中心暨全国银行间同业拆借中心-数据-债券信息-信息查询
 
----
+参数:
+
+  - bondName: 债券名称
+  - bondCode: 债券代码
+  - bondIssue: 发行人/受托机构
+  - bondType: 债券类型
+  - couponType: 息票类型
+  - issueYear: 发行年份
+  - underwriter: 主承销商
+  - grade: 评级等级
+
+返回:
+
+  - dataframe.DataFrame: 信息查询结果
+  - error: 错误信息
+
+数据源: [https://www.chinamoney.com.cn/chinese/scsjzqxx/](https://www.chinamoney.com.cn/chinese/scsjzqxx/)
+
+[源码](../bond/bond_info_cm.go)
+
+<a id="bondinfocmquery"></a>
 
 ## BondInfoCmQuery
 
-**描述**: BondInfoCmQuery 中国外汇交易中心暨全国银行间同业拆借中心-查询相关指标的参数
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondInfoCmQuery("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondInfoCmQuery(symbol string) (dataframe.DataFrame, error)
 ```
 
+BondInfoCmQuery 中国外汇交易中心暨全国银行间同业拆借中心-查询相关指标的参数
 
----
+参数:
+
+  - symbol: 查询类型，可选 {"主承销商", "债券类型", "息票类型", "发行年份", "评级等级"}
+
+返回:
+
+  - dataframe.DataFrame: 包含 name 和 code 两列
+  - error: 错误信息
+
+数据源: [https://www.chinamoney.com.cn/chinese/scsjzqxx/](https://www.chinamoney.com.cn/chinese/scsjzqxx/)
+
+[源码](../bond/bond_info_cm.go)
+
+<a id="bondinfodetailcm"></a>
 
 ## BondInfoDetailCm
 
-**描述**: BondInfoDetailCm 中国外汇交易中心暨全国银行间同业拆借中心-数据-债券信息-信息查询-债券详情
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondInfoDetailCm("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondInfoDetailCm(symbol string) (dataframe.DataFrame, error)
 ```
 
+BondInfoDetailCm 中国外汇交易中心暨全国银行间同业拆借中心-数据-债券信息-信息查询-债券详情
 
----
+参数:
+
+  - symbol: 债券简称
+
+返回:
+
+  - dataframe.DataFrame: 债券详情，包含 name 和 value 两列
+  - error: 错误信息
+
+数据源: [https://www.chinamoney.com.cn/chinese/zqjc/?bondDefinedCode=xxx](https://www.chinamoney.com.cn/chinese/zqjc/?bondDefinedCode=xxx)
+
+[源码](../bond/bond_info_cm.go)
+
+<a id="bondlocalgovernmentissuecninfo"></a>
 
 ## BondLocalGovernmentIssueCninfo
 
-**描述**: BondLocalGovernmentIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-地方债发行
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondLocalGovernmentIssueCninfo("20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondLocalGovernmentIssueCninfo(startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+BondLocalGovernmentIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-地方债发行
 
----
+参数:
+
+  - startDate: 开始统计时间，格式 "20210911"
+  - endDate: 结束统计时间，格式 "20211110"
+
+返回:
+
+  - dataframe.DataFrame: 地方债发行数据
+  - error: 错误信息
+
+数据源: [http://webapi.cninfo.com.cn/#/thematicStatistics](http://webapi.cninfo.com.cn/#/thematicStatistics)
+
+[源码](../bond/bond_issue_cninfo.go)
+
+<a id="bondnewcompositeindexcbond"></a>
 
 ## BondNewCompositeIndexCBond
 
-**描述**: BondNewCompositeIndexCBond 中债新综合指数
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| indicator | string | 指标类型 |
-| period | string | 周期：daily/weekly/monthly |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondNewCompositeIndexCBond("", "daily")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondNewCompositeIndexCBond(indicator, period string) (dataframe.DataFrame, error)
 ```
 
+BondNewCompositeIndexCBond 中债新综合指数
 
----
+获取中国债券信息网的中债新综合指数数据
+
+参数:
+
+  - indicator: 指标类型，可选值见 indicatorMap
+  - period: 期限类型，可选值见 periodMap
+
+返回:
+
+  - dataframe.DataFrame: 包含指数历史数据
+  - error: 错误信息
+
+数据源: [https://yield.chinabond.com.cn/cbweb-mn/indices/single\_index\_query](https://yield.chinabond.com.cn/cbweb-mn/indices/single_index_query)
+
+[源码](../bond/bond_cbond.go)
+
+<a id="bondshbuybackem"></a>
 
 ## BondSHBuyBackEM
 
-**描述**: BondSHBuyBackEM 上证质押式回购
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondSHBuyBackEM()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondSHBuyBackEM() (dataframe.DataFrame, error)
 ```
 
+BondSHBuyBackEM 上证质押式回购
 
----
+获取东方财富网上证质押式回购实时行情数据
+
+参数:
+
+  - 无
+
+返回:
+
+  - dataframe.DataFrame: 包含上证质押式回购行情数据
+  - error: 错误信息
+
+数据源: [https://quote.eastmoney.com/center/gridlist.html#bond\_sh\_buyback](https://quote.eastmoney.com/center/gridlist.html#bond_sh_buyback)
+
+[源码](../bond/bond_buy_back_em.go)
+
+<a id="bondszbuybackem"></a>
 
 ## BondSZBuyBackEM
 
-**描述**: BondSZBuyBackEM 深证质押式回购
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondSZBuyBackEM()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondSZBuyBackEM() (dataframe.DataFrame, error)
 ```
 
+BondSZBuyBackEM 深证质押式回购
 
----
+获取东方财富网深证质押式回购实时行情数据
+
+参数:
+
+  - 无
+
+返回:
+
+  - dataframe.DataFrame: 包含深证质押式回购行情数据
+  - error: 错误信息
+
+数据源: [https://quote.eastmoney.com/center/gridlist.html#bond\_sz\_buyback](https://quote.eastmoney.com/center/gridlist.html#bond_sz_buyback)
+
+[源码](../bond/bond_buy_back_em.go)
+
+<a id="bondspotdeal"></a>
 
 ## BondSpotDeal
 
-**描述**: BondSpotDeal 中国外汇交易中心-现券市场成交行情
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondSpotDeal()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondSpotDeal() (dataframe.DataFrame, error)
 ```
 
+BondSpotDeal 中国外汇交易中心-现券市场成交行情
 
----
+获取中国外汇交易中心暨全国银行间同业拆借中心的现券市场成交行情数据
+
+参数:
+
+  - 无
+
+返回:
+
+  - dataframe.DataFrame: 包含成交行情数据
+  - error: 错误信息
+
+数据源: [https://www.chinamoney.com.cn/chinese/mkdatabond/](https://www.chinamoney.com.cn/chinese/mkdatabond/)
+
+[源码](../bond/bond_china.go)
+
+<a id="bondspotquote"></a>
 
 ## BondSpotQuote
 
-**描述**: BondSpotQuote 中国外汇交易中心-现券市场做市报价
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondSpotQuote()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondSpotQuote() (dataframe.DataFrame, error)
 ```
 
+BondSpotQuote 中国外汇交易中心-现券市场做市报价
 
----
+获取中国外汇交易中心暨全国银行间同业拆借中心的现券市场做市报价数据
+
+参数:
+
+  - 无
+
+返回:
+
+  - dataframe.DataFrame: 包含做市报价数据
+  - error: 错误信息
+
+数据源: [https://www.chinamoney.com.cn/chinese/mkdatabond/](https://www.chinamoney.com.cn/chinese/mkdatabond/)
+
+[源码](../bond/bond_china.go)
+
+<a id="bondtreasureissuecninfo"></a>
 
 ## BondTreasureIssueCninfo
 
-**描述**: BondTreasureIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-国债发行
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondTreasureIssueCninfo("20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondTreasureIssueCninfo(startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+BondTreasureIssueCninfo 巨潮资讯-数据中心-专题统计-债券报表-债券发行-国债发行
 
----
+参数:
+
+  - startDate: 开始统计时间，格式 "20210910"
+  - endDate: 结束统计时间，格式 "20211109"
+
+返回:
+
+  - dataframe.DataFrame: 国债发行数据
+  - error: 错误信息
+
+数据源: [http://webapi.cninfo.com.cn/#/thematicStatistics](http://webapi.cninfo.com.cn/#/thematicStatistics)
+
+[源码](../bond/bond_issue_cninfo.go)
+
+<a id="bondzhcovinfoths"></a>
 
 ## BondZHCovInfoTHS
 
-**描述**: BondZHCovInfoTHS 同花顺可转债数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZHCovInfoTHS()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZHCovInfoTHS() (dataframe.DataFrame, error)
 ```
 
+BondZHCovInfoTHS 同花顺可转债数据
 
----
+获取同花顺数据中心的可转债信息
+
+参数:
+
+  - 无
+
+返回:
+
+  - dataframe.DataFrame: 包含可转债数据
+  - error: 错误信息
+
+数据源: [https://data.10jqka.com.cn/ipo/bond/](https://data.10jqka.com.cn/ipo/bond/)
+
+[源码](../bond/bond_ths.go)
+
+<a id="bondzhhsdaily"></a>
 
 ## BondZHHSDaily
 
-**描述**: BondZHHSDaily 新浪财经-债券-沪深债券-历史行情数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZHHSDaily("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZHHSDaily(symbol string) (dataframe.DataFrame, error)
 ```
 
+BondZHHSDaily 新浪财经-债券-沪深债券-历史行情数据
 
----
+获取指定沪深债券代码的日K线数据（大量抓取容易封IP）
+
+参数:
+
+  - symbol: 沪深债券代码，如 "sh010107"
+
+返回:
+
+  - dataframe.DataFrame: 包含日K线数据
+  - error: 错误信息
+
+数据源: [https://vip.stock.finance.sina.com.cn/mkt/#hs\_z](https://vip.stock.finance.sina.com.cn/mkt/#hs_z)
+
+[源码](../bond/bond_zh_sina.go)
+
+<a id="bondzhhsspot"></a>
 
 ## BondZHHSSpot
 
-**描述**: BondZHHSSpot 新浪财经-债券-沪深债券-实时行情数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startPage | string | - |
-| endPage | string | - |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZHHSSpot("", "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZHHSSpot(startPage, endPage string) (dataframe.DataFrame, error)
 ```
 
+BondZHHSSpot 新浪财经-债券-沪深债券-实时行情数据
 
----
+获取沪深债券在当前时刻的实时行情数据（大量抓取容易封IP）
+
+参数:
+
+  - startPage: 分页起始页，如 "1"
+  - endPage: 分页结束页，如 "10"
+
+返回:
+
+  - dataframe.DataFrame: 包含实时行情数据
+  - error: 错误信息
+
+数据源: [https://vip.stock.finance.sina.com.cn/mkt/#hs\_z](https://vip.stock.finance.sina.com.cn/mkt/#hs_z)
+
+[源码](../bond/bond_zh_sina.go)
+
+<a id="bondzhusrate"></a>
 
 ## BondZHUSRate
 
-**描述**: BondZHUSRate 中美国债收益率
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startDate | string | 开始日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZHUSRate("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZHUSRate(startDate string) (dataframe.DataFrame, error)
 ```
 
+BondZHUSRate 中美国债收益率
 
----
+参数:
+
+  - startDate: 开始统计时间，格式: "19901219"
+
+返回:
+
+  - dataframe.DataFrame: 包含中美国债收益率数据
+  - error: 错误信息
+
+数据源: [https://data.eastmoney.com/cjsj/zmgzsyl.html](https://data.eastmoney.com/cjsj/zmgzsyl.html)
+
+[源码](../bond/other.go)
+
+<a id="bondzhcov"></a>
 
 ## BondZhCov
 
-**描述**: BondZhCov 东方财富网-数据中心-新股数据-可转债数据
-
-**数据源**: https://data.eastmoney.com/kzz/default.html
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZhCov()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZhCov() ([]BondZhCovItem, error)
 ```
 
+BondZhCov 东方财富网-数据中心-新股数据-可转债数据 [https://data.eastmoney.com/kzz/default.html](https://data.eastmoney.com/kzz/default.html)
 
----
+[源码](../bond/bond_zh_cov.go)
+
+<a id="bondzhcovinfo"></a>
 
 ## BondZhCovInfo
 
-**描述**: BondZhCovInfo 东方财富网-数据中心-新股数据-可转债详情
-
-**数据源**: https://data.eastmoney.com/kzz/detail/123121.html
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| indicator | string | 指标类型 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZhCovInfo("000001", "")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZhCovInfo(symbol, indicator string) ([]map[string]interface{}, error)
 ```
 
+BondZhCovInfo 东方财富网-数据中心-新股数据-可转债详情 symbol: 可转债代码，如 "123121" indicator: 指标类型，可选 {"基本信息", "中签号", "筹资用途", "重要日期"} [https://data.eastmoney.com/kzz/detail/123121.html](https://data.eastmoney.com/kzz/detail/123121.html)
 
----
+[源码](../bond/bond_zh_cov.go)
+
+<a id="bondzhcovinfoths"></a>
 
 ## BondZhCovInfoThs
 
-**描述**: BondZhCovInfoThs 同花顺-数据中心-可转债
-
-**数据源**: https://data.10jqka.com.cn/ipo/bond/
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZhCovInfoThs()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZhCovInfoThs() ([]BondZhCovInfoThsItem, error)
 ```
 
+BondZhCovInfoThs 同花顺-数据中心-可转债 [https://data.10jqka.com.cn/ipo/bond/](https://data.10jqka.com.cn/ipo/bond/)
 
----
+[源码](../bond/bond_cb_ths.go)
+
+<a id="bondzhcovvalueanalysis"></a>
 
 ## BondZhCovValueAnalysis
 
-**描述**: BondZhCovValueAnalysis 东方财富网-数据中心-新股数据-可转债数据-价值分析-溢价率分析
-
-**数据源**: https://data.eastmoney.com/kzz/detail/113527.html
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZhCovValueAnalysis("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZhCovValueAnalysis(symbol string) ([]BondZhCovValueAnalysisItem, error)
 ```
 
+BondZhCovValueAnalysis 东方财富网-数据中心-新股数据-可转债数据-价值分析-溢价率分析 symbol: 可转债代码，如 "113527" [https://data.eastmoney.com/kzz/detail/113527.html](https://data.eastmoney.com/kzz/detail/113527.html)
 
----
+[源码](../bond/bond_zh_cov.go)
+
+<a id="bondzhhscovdaily"></a>
 
 ## BondZhHsCovDaily
 
-**描述**: BondZhHsCovDaily 新浪财经-债券-沪深可转债的历史行情数据
-
-**数据源**: https://vip.stock.finance.sina.com.cn/mkt/#hskzz_z
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZhHsCovDaily("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZhHsCovDaily(symbol string) ([]BondZhHsCovDailyItem, error)
 ```
 
+BondZhHsCovDaily 新浪财经-债券-沪深可转债的历史行情数据 symbol: 沪深可转债代码，如 "sh010107" [https://vip.stock.finance.sina.com.cn/mkt/#hskzz\_z](https://vip.stock.finance.sina.com.cn/mkt/#hskzz_z)
 
----
+[源码](../bond/bond_zh_cov.go)
+
+<a id="bondzhhscovmin"></a>
 
 ## BondZhHsCovMin
 
-**描述**: BondZhHsCovMin 东方财富网-可转债-分时行情
-
-**数据源**: https://quote.eastmoney.com/concept/sz128039.html
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-| period | string | 周期：daily/weekly/monthly |
-| adjust | string | 复权类型：qfq(前复权)/hfq(后复权)/空字符串(不复权) |
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZhHsCovMin("000001", "daily", "qfq", "20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZhHsCovMin(symbol, period, adjust, startDate, endDate string) ([]BondZhHsCovMinItem, error)
 ```
 
+BondZhHsCovMin 东方财富网-可转债-分时行情 symbol: 转债代码，如 "sz128039" period: K线周期，可选 {"1", "5", "15", "30", "60"} adjust: 复权类型，可选 {"", "qfq", "hfq"} startDate: 开始日期，如 "1979-09-01 09:32:00" endDate: 结束日期，如 "2222-01-01 09:32:00" [https://quote.eastmoney.com/concept/sz128039.html](https://quote.eastmoney.com/concept/sz128039.html)
 
----
+[源码](../bond/bond_zh_cov.go)
+
+<a id="bondzhhscovpremin"></a>
 
 ## BondZhHsCovPreMin
 
-**描述**: BondZhHsCovPreMin 东方财富网-可转债-分时行情-盘前
-
-**数据源**: https://quote.eastmoney.com/concept/sz128039.html
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZhHsCovPreMin("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZhHsCovPreMin(symbol string) ([]BondZhHsCovMinItem, error)
 ```
 
+BondZhHsCovPreMin 东方财富网-可转债-分时行情-盘前 symbol: 转债代码，如 "sh113570" [https://quote.eastmoney.com/concept/sz128039.html](https://quote.eastmoney.com/concept/sz128039.html)
 
----
+[源码](../bond/bond_zh_cov.go)
+
+<a id="bondzhhscovspot"></a>
 
 ## BondZhHsCovSpot
 
-**描述**: BondZhHsCovSpot 新浪财经-债券-沪深可转债的实时行情数据
-
-**数据源**: https://vip.stock.finance.sina.com.cn/mkt/#hskzz_z
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZhHsCovSpot()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZhHsCovSpot() ([]BondZhHsCovSpotItem, error)
 ```
 
+BondZhHsCovSpot 新浪财经-债券-沪深可转债的实时行情数据 [https://vip.stock.finance.sina.com.cn/mkt/#hskzz\_z](https://vip.stock.finance.sina.com.cn/mkt/#hskzz_z)
 
----
+[源码](../bond/bond_zh_cov.go)
+
+<a id="bondzhusrate"></a>
 
 ## BondZhUsRate
 
-**描述**: BondZhUsRate 东方财富网-数据中心-经济数据-中美国债收益率
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startDate | string | 开始日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.BondZhUsRate("20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func BondZhUsRate(startDate string) ([]BondZhUsRateItem, error)
 ```
 
+BondZhUsRate 东方财富网-数据中心-经济数据-中美国债收益率 startDate: 开始统计时间，格式 "19901219"
 
----
+[源码](../bond/bond_em.go)
+
+<a id="macrochinabondpublic"></a>
 
 ## MacroChinaBondPublic
 
-**描述**: MacroChinaBondPublic 中国-债券信息披露-债券发行
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.MacroChinaBondPublic()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func MacroChinaBondPublic() (dataframe.DataFrame, error)
 ```
 
+MacroChinaBondPublic 中国-债券信息披露-债券发行
 
----
+获取中国外汇交易中心的债券发行信息
+
+参数:
+
+  - 无
+
+返回:
+
+  - dataframe.DataFrame: 包含债券发行信息
+  - error: 错误信息
+
+数据源: [https://www.chinamoney.com.cn/chinese/xzjfx/](https://www.chinamoney.com.cn/chinese/xzjfx/)
+
+[源码](../bond/bond_china_money.go)
+
+<a id="macrochinaswaprate"></a>
 
 ## MacroChinaSwapRate
 
-**描述**: MacroChinaSwapRate FR007利率互换曲线历史数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| startDate | string | 开始日期，格式：YYYYMMDD |
-| endDate | string | 结束日期，格式：YYYYMMDD |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/bond"
-)
-
-func main() {
-	data, err := bond.MacroChinaSwapRate("20230101", "20230101")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func MacroChinaSwapRate(startDate, endDate string) (dataframe.DataFrame, error)
 ```
 
+MacroChinaSwapRate FR007利率互换曲线历史数据
 
----
+获取FR007利率互换曲线历史数据（只能获取近一年的数据）
 
+参数:
+
+  - startDate: 开始日期，格式: "20231101"
+  - endDate: 结束日期，格式: "20231204"（开始和结束日期不得超过一个月）
+
+返回:
+
+  - dataframe.DataFrame: 包含FR007利率互换曲线历史数据
+  - error: 错误信息
+
+数据源: [https://www.chinamoney.com.cn/chinese/bkcurvfxhis/?cfgItemType=72&curveType=FR007](https://www.chinamoney.com.cn/chinese/bkcurvfxhis/?cfgItemType=72&curveType=FR007)
+
+[源码](../bond/bond_china_money.go)

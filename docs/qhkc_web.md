@@ -1,129 +1,80 @@
-# qhkc_web 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 3 个接口
+# qhkc_web
+
+[API 索引](README.md) · [Go 源码](../qhkc_web) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [QhkcWebBasis](#qhkcwebbasis)
-- [QhkcWebInventory](#qhkcwebinventory)
-- [QhkcWebProfit](#qhkcwebprofit)
+- [`QhkcWebBasis`](#qhkcwebbasis)
+- [`QhkcWebInventory`](#qhkcwebinventory)
+- [`QhkcWebProfit`](#qhkcwebprofit)
 
----
+<a id="qhkcwebbasis"></a>
 
 ## QhkcWebBasis
 
-**描述**: QhkcWebBasis 获取奇货可查网页版基差数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/qhkc_web"
-)
-
-func main() {
-	data, err := qhkc_web.QhkcWebBasis("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func QhkcWebBasis(symbol string) ([]BasisData, error)
 ```
 
+QhkcWebBasis 获取奇货可查网页版基差数据
 
----
+目标地址: [https://qhkch.com/](https://qhkch.com/)
+
+参数:
+
+  - symbol: 品种代码，如 "RB"
+
+返回:
+
+  - \[]BasisData: 基差数据列表
+  - error: 错误信息
+
+[源码](../qhkc_web/qhkc_web.go)
+
+<a id="qhkcwebinventory"></a>
 
 ## QhkcWebInventory
 
-**描述**: QhkcWebInventory 获取奇货可查网页版库存数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/qhkc_web"
-)
-
-func main() {
-	data, err := qhkc_web.QhkcWebInventory("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func QhkcWebInventory(symbol string) ([]InventoryData, error)
 ```
 
+QhkcWebInventory 获取奇货可查网页版库存数据
 
----
+目标地址: [https://qhkch.com/](https://qhkch.com/)
+
+参数:
+
+  - symbol: 品种代码，如 "RB"
+
+返回:
+
+  - \[]InventoryData: 库存数据列表
+  - error: 错误信息
+
+[源码](../qhkc_web/qhkc_web.go)
+
+<a id="qhkcwebprofit"></a>
 
 ## QhkcWebProfit
 
-**描述**: QhkcWebProfit 获取奇货可查网页版利润数据
-
-### 输入参数
-
-| 参数名 | 类型 | 说明 |
-|------|------|------|
-| symbol | string | 股票/基金代码 |
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/qhkc_web"
-)
-
-func main() {
-	data, err := qhkc_web.QhkcWebProfit("000001")
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func QhkcWebProfit(symbol string) ([]map[string]interface{}, error)
 ```
 
+QhkcWebProfit 获取奇货可查网页版利润数据
 
----
+目标地址: [https://qhkch.com/](https://qhkch.com/)
 
+参数:
+
+  - symbol: 品种代码，如 "RB"
+
+返回:
+
+  - \[]map\[string]interface{}: 利润数据列表
+  - error: 错误信息
+
+[源码](../qhkc_web/qhkc_web.go)

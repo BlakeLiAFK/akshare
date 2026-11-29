@@ -1,47 +1,28 @@
-# tool 模块
+<!-- 由 tools/gendoc.go 生成，请修改 Go 源码后重新生成。 -->
 
-> 本模块共有 1 个接口
+# tool
+
+[API 索引](README.md) · [Go 源码](../tool) · [维护说明](maintenance.md)
 
 ## 目录
 
-- [ToolTradeDateHistSina](#tooltradedatehistsina)
+- [`ToolTradeDateHistSina`](#tooltradedatehistsina)
 
----
+<a id="tooltradedatehistsina"></a>
 
 ## ToolTradeDateHistSina
 
-**描述**: ToolTradeDateHistSina 新浪财经-交易日历-历史数据
-
-### 输入参数
-
-无参数
-
-### 输出参数
-
-返回 `[]map[string]interface{}` 类型的数据，每个map包含以下字段：
-
-具体字段请参考示例输出。
-
-### 代码示例
-
 ```go
-package main
-
-import (
-	"fmt"
-	"github.com/BlakeLiAFK/akshare/tool"
-)
-
-func main() {
-	data, err := tool.ToolTradeDateHistSina()
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(data)
-}
+func ToolTradeDateHistSina() ([]TradeDate, error)
 ```
 
+ToolTradeDateHistSina 新浪财经-交易日历-历史数据
 
----
+数据源: [https://finance.sina.com.cn/realstock/company/klc\_td\_sh.txt](https://finance.sina.com.cn/realstock/company/klc_td_sh.txt)
 
+返回:
+
+  - \[]TradeDate: 交易日历列表
+  - error: 错误信息
+
+[源码](../tool/tool_trade_date_hist_sina.go)
