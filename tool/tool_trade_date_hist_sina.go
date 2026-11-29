@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/BlakeLiAFK/akshare/utils"
@@ -462,6 +463,12 @@ function d(t) {
 `
 )
 
+// Compiled programs can be shared across separate Goja runtimes. A runtime is
+// still created per call because its globals and values are not thread-safe.
+var compiledSinaCalendar = sync.OnceValues(func() (*goja.Program, error) {
+	return goja.Compile("sina-calendar.js", hkJsDecode, false)
+})
+
 // ToolTradeDateHistSina 新浪财经-交易日历-历史数据
 //
 // 数据源: https://finance.sina.com.cn/realstock/company/klc_td_sh.txt
@@ -486,8 +493,11 @@ func ToolTradeDateHistSina() ([]TradeDate, error) {
 		return nil, fmt.Errorf("获取交易日历失败: %w", err)
 	}
 
+	return decodeSinaCalendar(resp.String())
+}
+
+func decodeSinaCalendar(text string) ([]TradeDate, error) {
 	// 提取加密数据
-	text := resp.String()
 	// 格式: var datelist="...";var KLC_TD_SH=d
 	// 需要提取 datelist 的值
 	startIdx := strings.Index(text, "var datelist=\"")
@@ -502,11 +512,13 @@ func ToolTradeDateHistSina() ([]TradeDate, error) {
 	}
 	encodedData := text[startIdx : startIdx+endIdx]
 
-	// 创建 JS 运行时
-	vm := goja.New()
-	_, err = vm.RunString(hkJsDecode)
+	program, err := compiledSinaCalendar()
 	if err != nil {
-		return nil, fmt.Errorf("初始化JS解码器失败: %w", err)
+		return nil, fmt.Errorf("编译 JS 解码器失败: %w", err)
+	}
+	vm := goja.New()
+	if _, err := vm.RunProgram(program); err != nil {
+		return nil, fmt.Errorf("初始化 JS 解码器失败: %w", err)
 	}
 
 	// 调用解码函数
@@ -521,70 +533,10 @@ func ToolTradeDateHistSina() ([]TradeDate, error) {
 		return nil, fmt.Errorf("执行解码函数失败: %w", err)
 	}
 
-	// 解析结果
-	resultStr := result.String()
-	if resultStr == "" || resultStr == "undefined" {
+	if goja.IsNull(result) || goja.IsUndefined(result) {
 		return nil, fmt.Errorf("解码结果为空")
 	}
-
-	// 将 JS Date 对象数组转换为 Go 时间
-	// JS 返回的是 Date 对象数组，格式类似: [Date, Date, ...]
-	dates := make([]TradeDate, 0)
-
-	// 使用 goja 解析数组
-	export := vm.Get("JSON").ToObject(vm)
-	callable, ok := goja.AssertFunction(export.Get("stringify"))
-	if ok {
-		jsonResult, err := callable(goja.Undefined(), result)
-		if err == nil {
-			// 使用 goja 迭代数组
-			array := result.Export()
-			if arr, ok := array.([]interface{}); ok {
-				_ = jsonResult // 避免未使用变量警告
-				for _, item := range arr {
-					if dateVal, ok := item.(time.Time); ok {
-						dates = append(dates, TradeDate{Date: dateVal.UTC()})
-					} else if timestamp, ok := item.(int64); ok {
-						dates = append(dates, TradeDate{Date: time.UnixMilli(timestamp).UTC()})
-					} else if dateStr, ok := item.(string); ok {
-						parsedTime, err := time.Parse(time.RFC3339, dateStr)
-						if err == nil {
-							dates = append(dates, TradeDate{Date: parsedTime.UTC()})
-						}
-					}
-				}
-			}
-		}
-	}
-
-	// 如果上面的方法失败，尝试直接迭代 goja 值
-	if len(dates) == 0 {
-		if obj := result.Export(); obj != nil {
-			// 尝试从字符串中解析日期
-			// JS 可能返回类似: 1992-05-04T00:00:00.000Z
-			lines := strings.Split(resultStr, ",")
-			for _, line := range lines {
-				line = strings.TrimSpace(line)
-				line = strings.Trim(line, "[]\"")
-				if line == "" {
-					continue
-				}
-				// 尝试多种日期格式
-				formats := []string{
-					time.RFC3339,
-					"2006-01-02T15:04:05Z",
-					"2006-01-02",
-					"2006/01/02",
-				}
-				for _, format := range formats {
-					if t, err := time.Parse(format, line); err == nil {
-						dates = append(dates, TradeDate{Date: t.UTC()})
-						break
-					}
-				}
-			}
-		}
-	}
+	dates := calendarDates(result)
 
 	if len(dates) == 0 {
 		return nil, fmt.Errorf("交易日历未解码出任何有效日期")
@@ -608,4 +560,37 @@ func ToolTradeDateHistSina() ([]TradeDate, error) {
 	})
 
 	return dates, nil
+}
+
+func calendarDates(result goja.Value) []TradeDate {
+	var dates []TradeDate
+	if values, ok := result.Export().([]interface{}); ok {
+		dates = make([]TradeDate, 0, len(values)+1)
+		for _, value := range values {
+			switch v := value.(type) {
+			case time.Time:
+				dates = append(dates, TradeDate{Date: v.UTC()})
+			case int64:
+				dates = append(dates, TradeDate{Date: time.UnixMilli(v).UTC()})
+			case string:
+				if parsed, err := time.Parse(time.RFC3339, v); err == nil {
+					dates = append(dates, TradeDate{Date: parsed.UTC()})
+				}
+			}
+		}
+	}
+	if len(dates) != 0 {
+		return dates
+	}
+	// Only stringify on the legacy text fallback, not on normal JS Date arrays.
+	for _, value := range strings.Split(result.String(), ",") {
+		value = strings.Trim(strings.TrimSpace(value), "[]\"")
+		for _, layout := range []string{time.RFC3339, time.DateOnly, "2006/01/02"} {
+			if parsed, err := time.Parse(layout, value); err == nil {
+				dates = append(dates, TradeDate{Date: parsed.UTC()})
+				break
+			}
+		}
+	}
+	return dates
 }
