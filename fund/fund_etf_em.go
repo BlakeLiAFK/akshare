@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/BlakeLiAFK/akshare/internal/eastmoney"
 	"github.com/BlakeLiAFK/akshare/utils"
 	"github.com/tidwall/gjson"
 )
@@ -15,18 +16,17 @@ func FundEtfSpotEm() ([]map[string]interface{}, error) {
 	url := "https://push2.eastmoney.com/api/qt/clist/get"
 	params := map[string]string{
 		"pn":     "1",
-		"pz":     "20000",
+		"fid":    "f12",
+		"po":     "1",
+		"np":     "1",
 		"fs":     "b:MK0021,b:MK0022,b:MK0023",
 		"fields": "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f23,f24,f25,f22,f11,f62,f128,f136,f115,f152",
 	}
 
-	resp, err := utils.Get(url, params)
+	items, err := eastmoney.List(url, params, nil)
 	if err != nil {
 		return nil, fmt.Errorf("请求失败: %w", err)
 	}
-
-	result := gjson.ParseBytes(resp.Body())
-	items := result.Get("data.diff").Array()
 
 	records := make([]map[string]interface{}, 0, len(items))
 	for _, item := range items {
@@ -123,13 +123,17 @@ func FundEtfHistEm(symbol, period, startDate, endDate, adjust string) ([]map[str
 	}
 
 	result := gjson.ParseBytes(resp.Body())
-	klines := result.Get("data.klines").Array()
+	raw := result.Get("data.klines")
+	if !gjson.ValidBytes(resp.Body()) || !raw.IsArray() {
+		return nil, fmt.Errorf("ETF 行情响应缺少有效的 data.klines")
+	}
+	klines := raw.Array()
 
 	records := make([]map[string]interface{}, 0, len(klines))
 	for _, kline := range klines {
 		parts := strings.Split(kline.String(), ",")
 		if len(parts) < 11 {
-			continue
+			return nil, fmt.Errorf("ETF 行情响应包含字段不足的 K 线")
 		}
 
 		record := map[string]interface{}{
@@ -202,13 +206,17 @@ func FundEtfHistMinEm(symbol, startDate, endDate, period, adjust string) ([]map[
 	}
 
 	result := gjson.ParseBytes(resp.Body())
-	klines := result.Get("data.klines").Array()
+	raw := result.Get("data.klines")
+	if !gjson.ValidBytes(resp.Body()) || !raw.IsArray() {
+		return nil, fmt.Errorf("ETF 行情响应缺少有效的 data.klines")
+	}
+	klines := raw.Array()
 
 	records := make([]map[string]interface{}, 0, len(klines))
 	for _, kline := range klines {
 		parts := strings.Split(kline.String(), ",")
 		if len(parts) < 11 {
-			continue
+			return nil, fmt.Errorf("ETF 行情响应包含字段不足的 K 线")
 		}
 
 		record := map[string]interface{}{

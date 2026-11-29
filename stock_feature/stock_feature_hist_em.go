@@ -3,8 +3,7 @@ package stock_feature
 import (
 	"fmt"
 
-	"github.com/BlakeLiAFK/akshare/utils"
-	"github.com/tidwall/gjson"
+	"github.com/BlakeLiAFK/akshare/internal/eastmoney"
 )
 
 // StockSpotItem 股票实时行情项
@@ -38,68 +37,49 @@ type StockSpotItem struct {
 func fetchStockSpotEm(fs string) ([]StockSpotItem, error) {
 	url := "https://82.push2.eastmoney.com/api/qt/clist/get"
 
-	var allItems []StockSpotItem
-	page := 1
+	params := map[string]string{
 
-	for {
-		params := map[string]string{
-			"pn":     fmt.Sprintf("%d", page),
-			"pz":     "1000",
-			"po":     "1",
-			"np":     "1",
-			"ut":     "bd1d9ddb04089700cf9c27f6f7426281",
-			"fltt":   "2",
-			"invt":   "2",
-			"fid":    "f12",
-			"fs":     fs,
-			"fields": "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f23,f24,f25,f22,f11,f62,f128,f136,f115,f152",
-		}
+		"po":     "1",
+		"np":     "1",
+		"ut":     "bd1d9ddb04089700cf9c27f6f7426281",
+		"fltt":   "2",
+		"invt":   "2",
+		"fid":    "f12",
+		"fs":     fs,
+		"fields": "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f23,f24,f25,f22,f11,f62,f128,f136,f115,f152",
+	}
+	dataArr, err := eastmoney.List(url, params, nil)
+	if err != nil {
+		return nil, fmt.Errorf("获取实时行情失败: %w", err)
+	}
+	allItems := make([]StockSpotItem, 0, len(dataArr))
 
-		resp, err := utils.Get(url, params)
-		if err != nil {
-			return nil, fmt.Errorf("获取实时行情失败: %w", err)
-		}
-
-		result := gjson.ParseBytes(resp.Body())
-		total := result.Get("data.total").Int()
-		dataArr := result.Get("data.diff").Array()
-
-		if len(dataArr) == 0 {
-			break
-		}
-
-		for _, item := range dataArr {
-			allItems = append(allItems, StockSpotItem{
-				Index:           len(allItems) + 1,
-				Code:            item.Get("f12").String(),
-				Name:            item.Get("f14").String(),
-				LatestPrice:     item.Get("f2").Float(),
-				ChangeRate:      item.Get("f3").Float(),
-				ChangeAmount:    item.Get("f4").Float(),
-				Volume:          item.Get("f5").Float(),
-				Turnover:        item.Get("f6").Float(),
-				Amplitude:       item.Get("f7").Float(),
-				High:            item.Get("f15").Float(),
-				Low:             item.Get("f16").Float(),
-				Open:            item.Get("f17").Float(),
-				PrevClose:       item.Get("f18").Float(),
-				VolumeRatio:     item.Get("f10").Float(),
-				TurnoverRate:    item.Get("f8").Float(),
-				PeDynamic:       item.Get("f9").Float(),
-				Pb:              item.Get("f23").Float(),
-				TotalMarketCap:  item.Get("f20").Float(),
-				CirculateMktCap: item.Get("f21").Float(),
-				ChangeSpeed:     item.Get("f22").Float(),
-				Change5Min:      item.Get("f11").Float(),
-				Change60Day:     item.Get("f24").Float(),
-				ChangeYTD:       item.Get("f25").Float(),
-			})
-		}
-
-		if int64(len(allItems)) >= total {
-			break
-		}
-		page++
+	for _, item := range dataArr {
+		allItems = append(allItems, StockSpotItem{
+			Index:           len(allItems) + 1,
+			Code:            item.Get("f12").String(),
+			Name:            item.Get("f14").String(),
+			LatestPrice:     item.Get("f2").Float(),
+			ChangeRate:      item.Get("f3").Float(),
+			ChangeAmount:    item.Get("f4").Float(),
+			Volume:          item.Get("f5").Float(),
+			Turnover:        item.Get("f6").Float(),
+			Amplitude:       item.Get("f7").Float(),
+			High:            item.Get("f15").Float(),
+			Low:             item.Get("f16").Float(),
+			Open:            item.Get("f17").Float(),
+			PrevClose:       item.Get("f18").Float(),
+			VolumeRatio:     item.Get("f10").Float(),
+			TurnoverRate:    item.Get("f8").Float(),
+			PeDynamic:       item.Get("f9").Float(),
+			Pb:              item.Get("f23").Float(),
+			TotalMarketCap:  item.Get("f20").Float(),
+			CirculateMktCap: item.Get("f21").Float(),
+			ChangeSpeed:     item.Get("f22").Float(),
+			Change5Min:      item.Get("f11").Float(),
+			Change60Day:     item.Get("f24").Float(),
+			ChangeYTD:       item.Get("f25").Float(),
+		})
 	}
 
 	return allItems, nil

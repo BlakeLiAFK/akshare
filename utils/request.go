@@ -2,6 +2,8 @@ package utils
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -30,6 +32,9 @@ func init() {
 	// 设置重试条件
 	HTTPClient.AddRetryCondition(func(r *resty.Response, err error) bool {
 		if err != nil {
+			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+				return false
+			}
 			return true
 		}
 		// 429 Too Many Requests 需要重试
@@ -44,13 +49,38 @@ func init() {
 	})
 }
 
+// HTTPStatusError indicates that a data source rejected an HTTP request.
+type HTTPStatusError struct {
+	StatusCode int
+	Host       string
+	Path       string
+}
+
+func (e *HTTPStatusError) Error() string {
+	return fmt.Sprintf("upstream %s%s: HTTP %d", e.Host, e.Path, e.StatusCode)
+}
+
+func checkHTTPResponse(resp *resty.Response, err error) (*resty.Response, error) {
+	if err != nil {
+		return resp, err
+	}
+	if resp.IsSuccess() {
+		return resp, nil
+	}
+	dest := resp.RawResponse.Request
+	if dest != nil {
+		return resp, &HTTPStatusError{StatusCode: resp.StatusCode(), Host: dest.URL.Host, Path: dest.URL.Path}
+	}
+	return resp, &HTTPStatusError{StatusCode: resp.StatusCode()}
+}
+
 // Get 发起 GET 请求
 func Get(url string, params map[string]string) (*resty.Response, error) {
 	req := HTTPClient.R()
 	if params != nil {
 		req.SetQueryParams(params)
 	}
-	return req.Get(url)
+	return checkHTTPResponse(req.Get(url))
 }
 
 // GetWithHeaders 发起带自定义请求头的 GET 请求
@@ -62,17 +92,17 @@ func GetWithHeaders(url string, params, headers map[string]string) (*resty.Respo
 	if headers != nil {
 		req.SetHeaders(headers)
 	}
-	return req.Get(url)
+	return checkHTTPResponse(req.Get(url))
 }
 
 // Post 发起 POST 请求
 func Post(url string, data interface{}) (*resty.Response, error) {
-	return HTTPClient.R().SetBody(data).Post(url)
+	return checkHTTPResponse(HTTPClient.R().SetBody(data).Post(url))
 }
 
 // PostForm 发起 POST 表单请求
 func PostForm(url string, data map[string]string) (*resty.Response, error) {
-	return HTTPClient.R().SetFormData(data).Post(url)
+	return checkHTTPResponse(HTTPClient.R().SetFormData(data).Post(url))
 }
 
 // PostWithHeaders 发起带自定义请求头的 POST 请求
@@ -81,7 +111,7 @@ func PostWithHeaders(url string, data interface{}, headers map[string]string) (*
 	if headers != nil {
 		req.SetHeaders(headers)
 	}
-	return req.Post(url)
+	return checkHTTPResponse(req.Post(url))
 }
 
 // GetJSON 发起 GET 请求并解析 JSON
@@ -140,12 +170,12 @@ func GetWithContext(ctx context.Context, url string, params map[string]string) (
 	if params != nil {
 		req.SetQueryParams(params)
 	}
-	return req.Get(url)
+	return checkHTTPResponse(req.Get(url))
 }
 
 // PostWithContext 发起带 context 的 POST 请求
 func PostWithContext(ctx context.Context, url string, data interface{}) (*resty.Response, error) {
-	return HTTPClient.R().SetContext(ctx).SetBody(data).Post(url)
+	return checkHTTPResponse(HTTPClient.R().SetContext(ctx).SetBody(data).Post(url))
 }
 
 // PostJSONWithHeaders 发起带自定义请求头和查询参数的 POST JSON 请求
@@ -161,7 +191,7 @@ func PostJSONWithHeaders(url string, params map[string]string, data interface{},
 		req.SetHeaders(headers)
 	}
 
-	return req.Post(url)
+	return checkHTTPResponse(req.Post(url))
 }
 
 // PostFormWithHeaders 发起带自定义请求头的 POST 表单请求
@@ -170,7 +200,7 @@ func PostFormWithHeaders(url string, formData map[string]string, headers map[str
 	if headers != nil {
 		req.SetHeaders(headers)
 	}
-	return req.Post(url)
+	return checkHTTPResponse(req.Post(url))
 }
 
 // PostFormWithParams 发起带查询参数、表单数据、请求头和多值字段的 POST 表单请求
@@ -190,7 +220,7 @@ func PostFormWithParams(url string, params map[string]string, formData map[strin
 		req.SetFormDataFromValues(multiValueFields)
 	}
 
-	return req.Post(url)
+	return checkHTTPResponse(req.Post(url))
 }
 
 // PostWithCninfoHeaders 发起带巨潮资讯请求头的 POST 请求
@@ -212,7 +242,7 @@ func PostWithCninfoHeaders(url string, params map[string]string) (*resty.Respons
 	if params != nil {
 		req.SetQueryParams(params)
 	}
-	return req.Post(url)
+	return checkHTTPResponse(req.Post(url))
 }
 
 // GetWithSSEHeaders 发起带上交所请求头的 GET 请求
@@ -226,7 +256,7 @@ func GetWithSSEHeaders(url string, params map[string]string) (*resty.Response, e
 	if params != nil {
 		req.SetQueryParams(params)
 	}
-	return req.Get(url)
+	return checkHTTPResponse(req.Get(url))
 }
 
 // GetWithSzseHeaders 发起带深交所请求头的 GET 请求
@@ -240,5 +270,5 @@ func GetWithSzseHeaders(url string, params map[string]string) (*resty.Response, 
 	if params != nil {
 		req.SetQueryParams(params)
 	}
-	return req.Get(url)
+	return checkHTTPResponse(req.Get(url))
 }

@@ -2,15 +2,17 @@ package stock
 
 import (
 	"fmt"
+	"sort"
 	"time"
 
+	"github.com/BlakeLiAFK/akshare/internal/eastmoney"
 	"github.com/BlakeLiAFK/akshare/utils"
 	"github.com/tidwall/gjson"
 )
 
 const (
 	// 东方财富 A 股列表 API
-	emStockListURL = "https://push2.eastmoney.com/api/qt/clist/get"
+	emStockListURL = "https://82.push2.eastmoney.com/api/qt/clist/get"
 	// 东方财富 Referer
 	emQuoteReferer = "https://quote.eastmoney.com/"
 )
@@ -32,14 +34,15 @@ const (
 //	}
 func StockZhASpotEm() ([]StockQuote, error) {
 	params := map[string]string{
-		"pn":     "1",
-		"pz":     "10000",
+		"pn": "1",
+
 		"po":     "1",
 		"np":     "1",
 		"fltt":   "2",
 		"invt":   "2",
-		"fid":    "f3",
-		"fs":     "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23,m:0+t:81+s:2048",
+		"fid":    "f12",
+		"ut":     "bd1d9ddb04089700cf9c27f6f7426281",
+		"fs":     "m:0 t:6,m:0 t:80,m:1 t:2,m:1 t:23,m:0 t:81 s:2048",
 		"fields": "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f23,f24,f25,f22,f11,f62,f128,f136,f115,f152",
 	}
 
@@ -47,23 +50,13 @@ func StockZhASpotEm() ([]StockQuote, error) {
 		"Referer": emQuoteReferer,
 	}
 
-	resp, err := utils.GetWithHeaders(emStockListURL, params, headers)
+	rows, err := eastmoney.List(emStockListURL, params, headers)
 	if err != nil {
 		return nil, fmt.Errorf("获取A股行情失败: %w", err)
 	}
-
-	// 解析 JSON 数据
-	text := resp.String()
-	dataPath := "data.diff"
-	result := gjson.Get(text, dataPath)
-	if !result.Exists() {
-		return nil, fmt.Errorf("解析A股行情数据失败: 未找到 %s", dataPath)
-	}
-
-	quotes := make([]StockQuote, 0, result.Get("#").Int())
+	quotes := make([]StockQuote, 0, len(rows))
 	now := time.Now()
-
-	result.ForEach(func(_, value gjson.Result) bool {
+	for _, value := range rows {
 		quote := StockQuote{
 			Code:         value.Get("f12").String(),
 			Name:         value.Get("f14").String(),
@@ -84,8 +77,8 @@ func StockZhASpotEm() ([]StockQuote, error) {
 			Time:         now,
 		}
 		quotes = append(quotes, quote)
-		return true
-	})
+	}
+	sort.SliceStable(quotes, func(i, j int) bool { return quotes[i].ChangePct > quotes[j].ChangePct })
 
 	return quotes, nil
 }
@@ -125,7 +118,7 @@ func StockIntradayEm(code string) ([]IntradayQuote, error) {
 	quotes := make([]IntradayQuote, 0)
 	result.ForEach(func(_, value gjson.Result) bool {
 		parts := splitString(value.String(), ",")
-		if len(parts) >= 6 {
+		if len(parts) >= 8 {
 			quote := IntradayQuote{
 				Time:     extractTime(parts[0]),
 				Price:    utils.MustFloat64(parts[2]),

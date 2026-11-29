@@ -1,0 +1,38 @@
+package stock
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/BlakeLiAFK/akshare/internal/testhttp"
+	"github.com/stretchr/testify/require"
+)
+
+func TestMaintenanceSpotPagination(t *testing.T) {
+	calls := 0
+	testhttp.Stub(t, func(r *http.Request) (int, string, error) {
+		calls++
+		if r.URL.Query().Get("pn") == "1" {
+			return 200, `{"data":{"total":2,"diff":[{"f12":"000001","f3":1}]}}`, nil
+		}
+		require.Equal(t, "2", r.URL.Query().Get("pn"))
+		return 200, `{"data":{"total":2,"diff":[{"f12":"600000","f3":2}]}}`, nil
+	})
+	rows, err := StockZhASpotEm()
+	require.NoError(t, err)
+	require.Len(t, rows, 2)
+	require.Equal(t, 2, calls)
+	require.Equal(t, "600000", rows[0].Code)
+}
+
+func TestMaintenanceSpotSecondPageRefusal(t *testing.T) {
+	testhttp.Stub(t, func(r *http.Request) (int, string, error) {
+		if r.URL.Query().Get("pn") == "1" {
+			return 200, `{"data":{"total":2,"diff":[{"f12":"000001"}]}}`, nil
+		}
+		return 429, `{"message":"limited"}`, nil
+	})
+	rows, err := StockZhASpotEm()
+	require.ErrorContains(t, err, "HTTP 429")
+	require.Nil(t, rows)
+}
