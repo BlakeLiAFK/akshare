@@ -108,101 +108,11 @@ func main() {
 
 **总计: 1154+ 数据接口**
 
-## 特性
+## 文档与贡献
 
-- **易于使用**: 一行代码获取数据
-- **类型安全**: 利用 Go 的静态类型系统
-- **高性能**: Go 语言的高并发特性
-- **完整覆盖**: 对标 Python 版本的所有接口
-
-## 数据完整性与测试
-
-- 数据源出错时，接口不会用示例报价伪装成功。对支持明确空结果的接口，空切片与非空错误含义不同。全市场接口遇到中途缺页不返回部分行情。
-- 腾讯日线的成交量统一为股。已停止供应的三条股指期权 QVIX 分时序列保留公开函数名，但返回 `index.ErrQVIXDiscontinued`；对应日线不受影响。
-- 旧版本中只有模板、没有真实解析器的 API（见 [维护说明](docs/maintenance.md)）返回 `utils.ErrEndpointUnavailable`，不应将其用于真实数据采集。
-- 离线回归：`go test ./... -run '^TestMaintenance' -count=1`。旧集成测试会访问第三方数据源，请按包按需运行，避免在多个进程中同时扫描全市场。
-
-## 数据源
-
-主要数据来源：
-
-- 东方财富 (eastmoney.com)
-- 新浪财经 (sina.com.cn)
-- 同花顺 (10jqka.com.cn)
-- 证券交易所官网
-- 期货交易所官网
-- 其他权威金融数据网站
-
-## 文档
-
-详细的接口文档请参考：
-
-- [Go Package 文档](https://pkg.go.dev/github.com/BlakeLiAFK/akshare)
-- [Python 版本文档](https://akshare.akfamily.xyz/) (接口设计保持一致)
-
-## 贡献
-
-欢迎提交 Issue 和 Pull Request：
-
-- 报告或修复 Bug
-- 请求或发布新接口
-- 改进文档
-- 添加测试用例
-
-## 声明
-
-1. 本项目提供的所有数据仅供学术研究使用
-2. 数据仅供参考，不构成任何投资建议
-3. 任何基于本项目的投资决策，请注意数据风险
-4. 本项目将持续提供开源金融数据
-5. 由于不可控因素，部分接口可能会失效
-6. 请遵守本项目使用的开源协议
-7. 本项目是 [Python AKShare](https://github.com/akfamily/akshare) 的 Go 语言实现
+- [Go 接口索引](docs/README.md) · [维护说明](docs/maintenance.md)
+- [报告问题](https://github.com/BlakeLiAFK/akshare/issues)：请附函数名、入参和错误信息。
 
 ## 许可证
 
-[MIT License](LICENSE)。移植代码保留 AKFamily 的 MIT 声明。第三方数据和附带资源不因代码采用 MIT 而自动获得再分发许可。
-
-## 致谢
-
-特别感谢 [AKShare](https://github.com/akfamily/akshare) 项目提供的数据接口设计和文档支持。
-
-感谢以下数据提供方：
-
-- 东方财富网
-- 新浪财经
-- 同花顺
-- 上海证券交易所
-- 深圳证券交易所
-- 中国金融期货交易所
-- 上海期货交易所
-- 大连商品交易所
-- 郑州商品交易所
-- 以及其他所有数据源
-
-## 引用
-
-如需在论文中引用本项目：
-
-```bibtex
-@misc{akshare-go,
-    author = {Blake Li},
-    title = {AKShare-Go: Go Implementation of AKShare},
-    year = {2024},
-    publisher = {GitHub},
-    journal = {GitHub repository},
-    howpublished = {\url{https://github.com/BlakeLiAFK/akshare}},
-}
-```
-
-## 展示你的项目
-
-在你的项目中使用徽章：
-
-```markdown
-[![Data: akshare](https://img.shields.io/badge/Data%20Science-AKShare-green)](https://github.com/akfamily/akshare)
-```
-
-效果:
-
-[![Data: akshare](https://img.shields.io/badge/Data%20Science-AKShare-green)](https://github.com/akfamily/akshare)
+代码采用 [MIT](LICENSE)。第三方数据受各数据源条款约束，不随代码授权。
