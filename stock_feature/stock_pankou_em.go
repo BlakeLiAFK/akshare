@@ -18,22 +18,22 @@ func StockPankouEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createPankouSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockPankouEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createPankouSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockPankouEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createPankouSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockPankouEm: 上游响应缺失或格式无效")
 	}
 
 	allstock, ok := data["allstock"].([]interface{})
 	if !ok {
-		return createPankouSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockPankouEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"时间", "代码", "名称", "板块", "异动类型", "异动描述"}
@@ -84,22 +84,22 @@ func StockQsjyEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createQsjySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockQsjyEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createQsjySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockQsjyEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createQsjySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockQsjyEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createQsjySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockQsjyEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "连涨天数", "连涨区间涨幅", "累计换手率", "所属行业"}

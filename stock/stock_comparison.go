@@ -99,12 +99,12 @@ func StockHkComparisonEm(symbols string) (dataframe.DataFrame, error) {
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHkComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	diff, ok := data["diff"].([]interface{})
 	if !ok {
-		return createHkComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "最新价", "涨跌幅", "涨跌额", "成交量", "成交额", "振幅", "最高", "最低", "今开", "昨收", "总市值", "流通市值"}
@@ -150,15 +150,15 @@ func StockZhAhTx() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createAhComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhTx: 上游请求或解析失败: %w", err)
 	}
 
 	text := resp.String()
 	if text == "" {
-		return createAhComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhTx: 上游响应缺失或格式无效")
 	}
 
-	return createAhComparisonSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockZhAhTx: 上游响应缺失或格式无效")
 }
 
 func createAhComparisonSampleData() dataframe.DataFrame {
@@ -188,22 +188,22 @@ func StockKcbReport(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createKcbReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockKcbReport: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createKcbReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockKcbReport: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createKcbReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockKcbReport: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createKcbReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockKcbReport: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "报告日期", "研究机构", "研究员", "评级", "目标价", "报告标题"}
@@ -255,22 +255,22 @@ func StockRankForecast(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createRankForecastSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankForecast: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createRankForecastSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankForecast: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createRankForecastSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankForecast: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createRankForecastSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankForecast: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "评级日期", "研究机构", "最新评级", "上次评级", "目标价", "预测年度", "预测EPS"}

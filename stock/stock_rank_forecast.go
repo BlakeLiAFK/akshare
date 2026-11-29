@@ -24,17 +24,17 @@ func StockRankForecastCninfo(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.PostWithCninfoHeaders(url, params)
 	if err != nil {
-		return createRankForecastCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankForecastCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createRankForecastCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankForecastCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createRankForecastCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankForecastCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "证券代码", "证券简称", "研究机构", "研究员", "评级日期", "最新评级", "上次评级", "目标价格"}

@@ -38,22 +38,22 @@ func StockFundFlow(sector string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createFundFlowSectorSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlow: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createFundFlowSectorSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlow: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createFundFlowSectorSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlow: 上游响应缺失或格式无效")
 	}
 
 	diff, ok := data["diff"].([]interface{})
 	if !ok {
-		return createFundFlowSectorSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlow: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "板块代码", "板块名称", "最新价", "涨跌幅", "今日主力净流入", "主力净占比", "今日超大单净流入", "超大单净占比", "今日大单净流入", "大单净占比", "今日中单净流入", "中单净占比", "今日小单净流入", "小单净占比"}
@@ -123,22 +123,22 @@ func StockFundFlowIndividual(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createFundFlowIndividualSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlowIndividual: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createFundFlowIndividualSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlowIndividual: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createFundFlowIndividualSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlowIndividual: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createFundFlowIndividualSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlowIndividual: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"时间", "主力净流入", "小单净流入", "中单净流入", "大单净流入", "超大单净流入"}

@@ -26,22 +26,22 @@ func StockAPeAndPb(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createPePbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPeAndPb: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createPePbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPeAndPb: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createPePbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPeAndPb: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createPePbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPeAndPb: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "股票代码", "股票名称", "收盘价", "市盈率TTM", "市盈率静态", "市净率", "股息率"}
@@ -94,22 +94,22 @@ func StockAHighLow(market string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHighLowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAHighLow: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHighLowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAHighLow: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHighLowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAHighLow: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createHighLowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAHighLow: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "创新高家数", "创新低家数", "新高占比", "新低占比"}

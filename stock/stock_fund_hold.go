@@ -31,22 +31,22 @@ func StockFundHoldEm(symbol, date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createFundHoldSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundHoldEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createFundHoldSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundHoldEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createFundHoldSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundHoldEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createFundHoldSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundHoldEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "基金代码", "基金名称", "持股数量", "持股市值", "占净值比", "占流通股比", "报告日期"}
@@ -100,22 +100,22 @@ func StockFundHoldRankEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createFundHoldRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundHoldRankEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createFundHoldRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundHoldRankEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createFundHoldRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundHoldRankEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createFundHoldRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundHoldRankEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "持有基金数", "持股总量", "持股市值", "占流通股比", "报告日期"}

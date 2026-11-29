@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -32,17 +34,17 @@ func StockReportDisclosure(symbol, market string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.PostWithCninfoHeaders(url, params)
 	if err != nil {
-		return createReportDisclosureSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockReportDisclosure: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createReportDisclosureSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockReportDisclosure: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createReportDisclosureSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockReportDisclosure: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"证券代码", "证券简称", "报告期", "首次预约时间", "变更后披露时间", "实际披露时间"}

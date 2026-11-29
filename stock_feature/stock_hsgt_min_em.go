@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -34,17 +36,17 @@ func StockHsgtFundMinEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHsgtFundMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtFundMinEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHsgtFundMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtFundMinEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHsgtFundMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtFundMinEm: 上游响应缺失或格式无效")
 	}
 
 	var trends []interface{}
@@ -55,7 +57,7 @@ func StockHsgtFundMinEm(symbol string) (dataframe.DataFrame, error) {
 	}
 
 	if !ok || len(trends) == 0 {
-		return createHsgtFundMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtFundMinEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"时间", "北向资金", "上证资金", "深证资金"}

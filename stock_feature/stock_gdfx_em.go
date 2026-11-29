@@ -26,22 +26,22 @@ func StockGdfxHoldingDetailEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGdfxHoldingDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxHoldingDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGdfxHoldingDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxHoldingDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGdfxHoldingDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxHoldingDetailEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createGdfxHoldingDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxHoldingDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "股东名称", "持股数量", "持股比例", "增减", "报告期"}
@@ -83,22 +83,22 @@ func StockGdfxHoldingAnalyseEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGdfxHoldingAnalyseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxHoldingAnalyseEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGdfxHoldingAnalyseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxHoldingAnalyseEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGdfxHoldingAnalyseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxHoldingAnalyseEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createGdfxHoldingAnalyseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxHoldingAnalyseEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "报告期", "股东总数", "股东总数环比", "户均持股数", "户均持股市值"}
@@ -140,22 +140,22 @@ func StockGdfxFreeHoldingDetailEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGdfxFreeHoldingDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxFreeHoldingDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGdfxFreeHoldingDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxFreeHoldingDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGdfxFreeHoldingDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxFreeHoldingDetailEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createGdfxFreeHoldingDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxFreeHoldingDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "股东名称", "持股数量", "持股比例", "增减", "报告期"}
@@ -197,22 +197,22 @@ func StockGdfxFreeHoldingAnalyseEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGdfxFreeHoldingAnalyseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxFreeHoldingAnalyseEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGdfxFreeHoldingAnalyseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxFreeHoldingAnalyseEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGdfxFreeHoldingAnalyseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxFreeHoldingAnalyseEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createGdfxFreeHoldingAnalyseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGdfxFreeHoldingAnalyseEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "报告期", "流通股东总数", "流通股东总数环比", "户均持股数", "户均持股市值"}

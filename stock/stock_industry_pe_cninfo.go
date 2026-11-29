@@ -31,17 +31,17 @@ func StockIndustryPeRatioCninfo(symbol, date string) (dataframe.DataFrame, error
 
 	resp, err := utils.PostWithCninfoHeaders(url, params)
 	if err != nil {
-		return createIndustryPeRatioSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryPeRatioCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIndustryPeRatioSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryPeRatioCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createIndustryPeRatioSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryPeRatioCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"行业代码", "行业名称", "公司数量", "纳入计算公司数量", "总市值", "净利润", "静态市盈率-加权", "静态市盈率-等权", "静态市盈率-中位数", "统计日期"}

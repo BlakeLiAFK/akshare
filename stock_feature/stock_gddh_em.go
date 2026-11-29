@@ -27,23 +27,23 @@ func StockGddhEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGddhSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGddhEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGddhSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGddhEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGddhSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGddhEm: 上游响应缺失或格式无效")
 	}
 
 	totalPages := int(getFloatFeature(resultData, "pages"))
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createGddhSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGddhEm: 上游响应缺失或格式无效")
 	}
 
 	for _, item := range data {

@@ -24,22 +24,22 @@ func StockDzjySctj() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createDzjySctjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjySctj: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createDzjySctjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjySctj: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createDzjySctjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjySctj: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createDzjySctjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjySctj: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "交易日期", "上证指数", "上证指数涨跌幅", "大宗交易成交总额", "溢价成交总额", "溢价成交总额占比", "折价成交总额", "折价成交总额占比"}
@@ -109,22 +109,22 @@ func StockDzjyMrmx(symbol, startDate, endDate string) (dataframe.DataFrame, erro
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createDzjyMrmxSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyMrmx: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createDzjyMrmxSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyMrmx: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createDzjyMrmxSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyMrmx: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createDzjyMrmxSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyMrmx: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "交易日期", "证券代码", "证券简称", "涨跌幅", "收盘价", "成交价", "折溢率", "成交量", "成交额", "成交额/流通市值", "买方营业部", "卖方营业部"}
@@ -178,22 +178,22 @@ func StockDzjyHygtj() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createDzjyHygtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyHygtj: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createDzjyHygtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyHygtj: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createDzjyHygtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyHygtj: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createDzjyHygtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyHygtj: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "证券代码", "证券简称", "最新价", "涨跌幅", "交易次数", "成交总额", "溢价成交额", "折价成交额"}
@@ -243,22 +243,22 @@ func StockDzjyHyyybtj() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createDzjyHyyybtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyHyyybtj: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createDzjyHyyybtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyHyyybtj: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createDzjyHyyybtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyHyyybtj: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createDzjyHyyybtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyHyyybtj: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "营业部名称", "交易次数", "买入成交额", "卖出成交额", "成交总额"}

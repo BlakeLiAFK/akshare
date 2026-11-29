@@ -26,22 +26,22 @@ func StockZhAGdhs(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGdhsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAGdhs: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGdhsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAGdhs: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGdhsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAGdhs: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createGdhsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAGdhs: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "报告期", "股东户数", "较上期增减", "户均持股数量", "户均持股市值", "总股本", "总市值", "公告日期"}
@@ -86,22 +86,22 @@ func StockZhAGdhsDetailEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGdhsDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAGdhsDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGdhsDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAGdhsDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGdhsDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAGdhsDetailEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createGdhsDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAGdhsDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "报告期", "股东户数", "较上期变化", "较上期变化比例", "户均持股数量", "户均持股市值", "股价", "人均流通股"}

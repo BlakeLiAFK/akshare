@@ -33,7 +33,7 @@ func StockBoardConceptNameEm() (dataframe.DataFrame, error) {
 		resp, err := utils.Get(url, params)
 		if err != nil {
 			if page == 1 {
-				return createConceptSampleData(), nil
+				return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptNameEm: 上游响应缺失或格式无效")
 			}
 			break
 		}
@@ -66,7 +66,7 @@ func StockBoardConceptNameEm() (dataframe.DataFrame, error) {
 	}
 
 	if len(allData) == 0 {
-		return createConceptSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptNameEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "板块名称", "板块代码", "最新价", "涨跌额", "涨跌幅", "总市值", "换手率", "上涨家数", "下跌家数", "领涨股票", "领涨股票-涨跌幅"}

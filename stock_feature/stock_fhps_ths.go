@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -17,17 +19,17 @@ func StockFhpsDetailThs(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createFhpsThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsDetailThs: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createFhpsThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsDetailThs: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createFhpsThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsDetailThs: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"报告期", "董事会公告日", "每股送股", "每股转增", "每股派息", "股权登记日", "除权除息日", "红股上市日"}

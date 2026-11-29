@@ -39,22 +39,22 @@ func StockNewsCx(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createNewsCxSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewsCx: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createNewsCxSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewsCx: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createNewsCxSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewsCx: 上游响应缺失或格式无效")
 	}
 
 	rollData, ok := data["roll_data"].([]interface{})
 	if !ok {
-		return createNewsCxSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewsCx: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "标题", "内容", "发布时间", "关键词"}

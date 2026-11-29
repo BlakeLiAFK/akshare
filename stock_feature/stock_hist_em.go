@@ -62,22 +62,22 @@ func StockHistEm(symbol, period, adjust string, startDate, endDate string) (data
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHistEmSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHistEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHistEmSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHistEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHistEmSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHistEm: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createHistEmSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHistEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "开盘", "收盘", "最高", "最低", "成交量", "成交额", "振幅", "涨跌幅", "涨跌额", "换手率"}

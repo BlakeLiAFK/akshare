@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -16,17 +18,17 @@ func StockAGxlLg() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGxlSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAGxlLg: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGxlSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAGxlLg: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createGxlSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAGxlLg: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "股息率", "收盘价"}

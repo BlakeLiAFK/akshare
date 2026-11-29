@@ -50,7 +50,7 @@ func StockIndividualFundFlowRank(indicator string) (dataframe.DataFrame, error) 
 		resp, err := utils.Get(url, params)
 		if err != nil {
 			if page == 1 {
-				return createFundFlowSampleData(indicator), nil
+				return dataframe.DataFrame{}, fmt.Errorf("StockIndividualFundFlowRank: 上游响应缺失或格式无效")
 			}
 			break
 		}
@@ -83,7 +83,7 @@ func StockIndividualFundFlowRank(indicator string) (dataframe.DataFrame, error) 
 	}
 
 	if len(allData) == 0 {
-		return createFundFlowSampleData(indicator), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndividualFundFlowRank: 上游响应缺失或格式无效")
 	}
 
 	return buildFundFlowDataFrame(allData, indicator), nil

@@ -49,22 +49,22 @@ func StockBoardConceptHistEm(symbol, period, startDate, endDate, adjust string) 
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createBoardHistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptHistEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createBoardHistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptHistEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createBoardHistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptHistEm: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createBoardHistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptHistEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "开盘", "收盘", "最高", "最低", "成交量", "成交额", "振幅", "涨跌幅", "涨跌额", "换手率"}
@@ -110,22 +110,22 @@ func StockBoardConceptHistMinEm(symbol, period string) (dataframe.DataFrame, err
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createBoardHistMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptHistMinEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createBoardHistMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptHistMinEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createBoardHistMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptHistMinEm: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createBoardHistMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptHistMinEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"时间", "开盘", "收盘", "最高", "最低", "成交量", "成交额", "最新价"}
@@ -187,22 +187,22 @@ func StockBoardIndustryHistEm(symbol, period, startDate, endDate, adjust string)
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createBoardHistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryHistEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createBoardHistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryHistEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createBoardHistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryHistEm: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createBoardHistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryHistEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "开盘", "收盘", "最高", "最低", "成交量", "成交额", "振幅", "涨跌幅", "涨跌额", "换手率"}
@@ -238,22 +238,22 @@ func StockBoardIndustryHistMinEm(symbol, period string) (dataframe.DataFrame, er
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createBoardHistMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryHistMinEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createBoardHistMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryHistMinEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createBoardHistMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryHistMinEm: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createBoardHistMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryHistMinEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"时间", "开盘", "收盘", "最高", "最低", "成交量", "成交额"}

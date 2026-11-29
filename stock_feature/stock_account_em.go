@@ -22,22 +22,22 @@ func StockAccountEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createAccountSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAccountEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createAccountSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAccountEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createAccountSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAccountEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createAccountSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAccountEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"数据日期", "新增投资者", "期末投资者", "沪深总市值", "沪深户均市值", "上证指数", "上证指数涨跌幅"}
@@ -85,22 +85,22 @@ func StockInfoChange() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoChange: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoChange: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createInfoChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoChange: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createInfoChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoChange: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "变更前名称", "变更后名称", "变更日期", "变更原因"}

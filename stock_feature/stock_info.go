@@ -20,17 +20,17 @@ func StockInfoCjzcEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoCjzcSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoCjzcEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoCjzcSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoCjzcEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createInfoCjzcSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoCjzcEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"标题", "时间", "链接"}
@@ -62,17 +62,17 @@ func StockInfoGlobalEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoGlobalSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoGlobalSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createInfoGlobalSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"标题", "时间", "链接"}
@@ -102,32 +102,32 @@ func StockInfoGlobalSina() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoGlobalSinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalSina: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoGlobalSinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalSina: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createInfoGlobalSinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalSina: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].(map[string]interface{})
 	if !ok {
-		return createInfoGlobalSinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalSina: 上游响应缺失或格式无效")
 	}
 
 	feed, ok := data["feed"].(map[string]interface{})
 	if !ok {
-		return createInfoGlobalSinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalSina: 上游响应缺失或格式无效")
 	}
 
 	list, ok := feed["list"].([]interface{})
 	if !ok || len(list) == 0 {
-		return createInfoGlobalSinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalSina: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"标题", "时间", "内容"}
@@ -157,22 +157,22 @@ func StockInfoGlobalFutu() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoGlobalFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalFutu: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoGlobalFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalFutu: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createInfoGlobalFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalFutu: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["list"].([]interface{})
 	if !ok || len(list) == 0 {
-		return createInfoGlobalFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalFutu: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"标题", "时间", "内容"}
@@ -202,22 +202,22 @@ func StockInfoGlobalThs() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoGlobalThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalThs: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoGlobalThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalThs: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createInfoGlobalThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalThs: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["list"].([]interface{})
 	if !ok || len(list) == 0 {
-		return createInfoGlobalThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalThs: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"标题", "时间", "链接"}
@@ -261,22 +261,22 @@ func StockInfoGlobalCls(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoGlobalClsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalCls: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoGlobalClsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalCls: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createInfoGlobalClsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalCls: 上游响应缺失或格式无效")
 	}
 
 	rollData, ok := data["roll_data"].([]interface{})
 	if !ok || len(rollData) == 0 {
-		return createInfoGlobalClsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoGlobalCls: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "标题", "内容", "发布时间"}

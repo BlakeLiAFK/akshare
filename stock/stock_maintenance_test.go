@@ -1,6 +1,7 @@
 package stock
 
 import (
+	"errors"
 	"net/http"
 	"testing"
 
@@ -35,4 +36,12 @@ func TestMaintenanceSpotSecondPageRefusal(t *testing.T) {
 	rows, err := StockZhASpotEm()
 	require.ErrorContains(t, err, "HTTP 429")
 	require.Nil(t, rows)
+}
+
+func TestMaintenanceBidAskNeverReturnsSampleData(t *testing.T) {
+	source := errors.New("provider offline")
+	testhttp.Stub(t, func(*http.Request) (int, string, error) { return 0, "", source })
+	rows, err := StockBidAskEm("600519")
+	require.ErrorIs(t, err, source)
+	require.Zero(t, rows.Nrow())
 }

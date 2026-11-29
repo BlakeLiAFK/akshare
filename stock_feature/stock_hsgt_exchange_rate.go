@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -19,21 +21,21 @@ func StockSgtSettlementExchangeRateSzse() (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithSzseHeaders(url, params)
 	if err != nil {
-		return createSgtSettlementRateSzseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtSettlementExchangeRateSzse: 上游请求或解析失败: %w", err)
 	}
 
 	var result []map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createSgtSettlementRateSzseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtSettlementExchangeRateSzse: 上游请求或解析失败: %w", err)
 	}
 
 	if len(result) == 0 {
-		return createSgtSettlementRateSzseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtSettlementExchangeRateSzse: 上游响应缺失或格式无效")
 	}
 
 	data, ok := result[0]["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createSgtSettlementRateSzseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtSettlementExchangeRateSzse: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"适用日期", "买入结算汇率", "卖出结算汇率"}
@@ -65,21 +67,21 @@ func StockSgtReferenceExchangeRateSzse() (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithSzseHeaders(url, params)
 	if err != nil {
-		return createSgtReferenceRateSzseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtReferenceExchangeRateSzse: 上游请求或解析失败: %w", err)
 	}
 
 	var result []map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createSgtReferenceRateSzseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtReferenceExchangeRateSzse: 上游请求或解析失败: %w", err)
 	}
 
 	if len(result) == 0 {
-		return createSgtReferenceRateSzseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtReferenceExchangeRateSzse: 上游响应缺失或格式无效")
 	}
 
 	data, ok := result[0]["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createSgtReferenceRateSzseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtReferenceExchangeRateSzse: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"适用日期", "买入参考汇率", "卖出参考汇率"}
@@ -112,17 +114,17 @@ func StockSgtReferenceExchangeRateSse() (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithSSEHeaders(url, params)
 	if err != nil {
-		return createSgtReferenceRateSseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtReferenceExchangeRateSse: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createSgtReferenceRateSseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtReferenceExchangeRateSse: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["result"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createSgtReferenceRateSseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtReferenceExchangeRateSse: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"适用日期", "买入参考汇率", "卖出参考汇率"}
@@ -155,17 +157,17 @@ func StockSgtSettlementExchangeRateSse() (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithSSEHeaders(url, params)
 	if err != nil {
-		return createSgtSettlementRateSseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtSettlementExchangeRateSse: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createSgtSettlementRateSseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtSettlementExchangeRateSse: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["result"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createSgtSettlementRateSseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSgtSettlementExchangeRateSse: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"适用日期", "买入结算汇率", "卖出结算汇率"}

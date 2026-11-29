@@ -53,12 +53,12 @@ func StockHotRankEm(symbol string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHotRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createHotRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "代码", "名称", "最新价", "涨跌幅", "热度", "热度变化"}
@@ -117,12 +117,12 @@ func StockHotUpEm() (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHotUpSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotUpEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createHotUpSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotUpEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "代码", "名称", "最新价", "涨跌幅", "当前热度", "热度变化"}
@@ -167,17 +167,17 @@ func StockHotSearchBaidu() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createBaiduHotSearchSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotSearchBaidu: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createBaiduHotSearchSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotSearchBaidu: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["Result"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createBaiduHotSearchSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotSearchBaidu: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "代码", "名称", "涨跌幅", "热度"}
@@ -208,7 +208,7 @@ func StockHotSearchBaidu() (dataframe.DataFrame, error) {
 	}
 
 	if len(records) <= 1 {
-		return createBaiduHotSearchSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotSearchBaidu: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(records), nil

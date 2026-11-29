@@ -15,17 +15,17 @@ func StockNewGhCninfo() (dataframe.DataFrame, error) {
 
 	resp, err := utils.PostWithCninfoHeaders(url, params)
 	if err != nil {
-		return createNewGhSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewGhCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createNewGhSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewGhCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createNewGhSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewGhCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "公司名称", "拟上市地点", "保荐机构", "审核状态", "更新日期"}
@@ -55,17 +55,17 @@ func StockNewIpoCninfo() (dataframe.DataFrame, error) {
 
 	resp, err := utils.PostWithCninfoHeaders(url, params)
 	if err != nil {
-		return createNewIpoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewIpoCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createNewIpoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewIpoCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createNewIpoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewIpoCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "证券代码", "证券简称", "发行价格", "发行市盈率", "申购日期", "申购代码", "网上发行数量", "中签号公布日", "上市日期"}

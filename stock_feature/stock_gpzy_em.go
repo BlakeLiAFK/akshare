@@ -22,22 +22,22 @@ func StockGpzyEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGpzySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGpzyEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGpzySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGpzyEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGpzySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGpzyEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createGpzySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGpzyEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "质押股数", "质押笔数", "无限售股质押数", "有限售股质押数", "质押总市值", "质押比例", "所属行业"}
@@ -92,22 +92,22 @@ func StockGpzyDetailEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGpzyDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGpzyDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGpzyDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGpzyDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGpzyDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGpzyDetailEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createGpzyDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGpzyDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "股东名称", "质押股数", "质押开始日", "质押解除日", "质押机构", "是否已解除"}

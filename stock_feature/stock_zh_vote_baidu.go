@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -18,17 +20,17 @@ func StockZhVoteBaidu(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createZhVoteBaiduSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhVoteBaidu: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createZhVoteBaiduSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhVoteBaidu: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["Result"].(map[string]interface{})
 	if !ok {
-		return createZhVoteBaiduSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhVoteBaidu: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"项目", "数值"}

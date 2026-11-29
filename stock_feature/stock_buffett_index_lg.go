@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -16,17 +18,17 @@ func StockBuffettIndexLg() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createBuffettIndexLgSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBuffettIndexLg: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createBuffettIndexLgSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBuffettIndexLg: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createBuffettIndexLgSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBuffettIndexLg: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "收盘价", "总市值", "GDP", "近十年分位数", "总历史分位数"}

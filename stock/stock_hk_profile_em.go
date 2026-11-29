@@ -23,22 +23,22 @@ func StockHkCompanyProfileEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHkCompanyProfileSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkCompanyProfileEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHkCompanyProfileSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkCompanyProfileEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHkCompanyProfileSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkCompanyProfileEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createHkCompanyProfileSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkCompanyProfileEm: 上游响应缺失或格式无效")
 	}
 
 	m := data[0].(map[string]interface{})
@@ -87,22 +87,22 @@ func StockHkSecurityProfileEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHkSecurityProfileSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkSecurityProfileEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHkSecurityProfileSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkSecurityProfileEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHkSecurityProfileSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkSecurityProfileEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createHkSecurityProfileSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkSecurityProfileEm: 上游响应缺失或格式无效")
 	}
 
 	m := data[0].(map[string]interface{})
@@ -151,22 +151,22 @@ func StockHkDividendPayoutEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHkDividendSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkDividendPayoutEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHkDividendSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkDividendPayoutEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHkDividendSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkDividendPayoutEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createHkDividendSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkDividendPayoutEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股权登记日", "除息日", "派息日", "每股股息", "币种", "财务年度"}
@@ -216,22 +216,22 @@ func StockHkFinancialIndicatorEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHkFinIndicatorSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkFinancialIndicatorEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHkFinIndicatorSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkFinancialIndicatorEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHkFinIndicatorSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkFinancialIndicatorEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createHkFinIndicatorSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkFinancialIndicatorEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"报告期", "每股收益", "每股净资产", "净资产收益率", "毛利率", "净利率", "资产负债率"}
@@ -269,7 +269,7 @@ func StockHkGrowthComparisonEm(symbol string) (dataframe.DataFrame, error) {
 		return dataframe.DataFrame{}, fmt.Errorf("股票代码不能为空")
 	}
 
-	return createHkGrowthComparisonSampleData(symbol), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockHkGrowthComparisonEm: 上游响应缺失或格式无效")
 }
 
 func createHkGrowthComparisonSampleData(symbol string) dataframe.DataFrame {
@@ -288,7 +288,7 @@ func StockHkScaleComparisonEm(symbol string) (dataframe.DataFrame, error) {
 		return dataframe.DataFrame{}, fmt.Errorf("股票代码不能为空")
 	}
 
-	return createHkScaleComparisonSampleData(symbol), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockHkScaleComparisonEm: 上游响应缺失或格式无效")
 }
 
 func createHkScaleComparisonSampleData(symbol string) dataframe.DataFrame {
@@ -307,7 +307,7 @@ func StockHkValuationComparisonEm(symbol string) (dataframe.DataFrame, error) {
 		return dataframe.DataFrame{}, fmt.Errorf("股票代码不能为空")
 	}
 
-	return createHkValuationComparisonSampleData(symbol), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockHkValuationComparisonEm: 上游响应缺失或格式无效")
 }
 
 func createHkValuationComparisonSampleData(symbol string) dataframe.DataFrame {

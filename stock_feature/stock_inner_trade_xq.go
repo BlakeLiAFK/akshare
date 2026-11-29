@@ -22,22 +22,22 @@ func StockInnerTradeXq(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, nil, headers)
 	if err != nil {
-		return createInnerTradeSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInnerTradeXq: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInnerTradeSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInnerTradeXq: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createInnerTradeSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInnerTradeXq: 上游响应缺失或格式无效")
 	}
 
 	items, ok := data["items"].([]interface{})
 	if !ok {
-		return createInnerTradeSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInnerTradeXq: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"序号", "变动人", "与董监高关系", "变动股数", "成交均价", "变动金额", "变动后持股数", "变动日期", "变动原因"}
@@ -83,22 +83,22 @@ func StockHotXq() (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, nil, headers)
 	if err != nil {
-		return createHotXqSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotXq: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHotXqSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotXq: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHotXqSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotXq: 上游响应缺失或格式无效")
 	}
 
 	items, ok := data["items"].([]interface{})
 	if !ok {
-		return createHotXqSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotXq: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"排名", "股票代码", "股票名称", "当前价", "涨跌幅", "关注人数", "讨论数"}

@@ -33,12 +33,12 @@ func StockDzjyMrTj(startDate, endDate string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createDzjySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyMrTj: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createDzjySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyMrTj: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"交易日期", "代码", "名称", "收盘价", "成交价", "折溢率", "成交量", "成交额", "买方营业部", "卖方营业部"}
@@ -107,12 +107,12 @@ func StockDzjyYybPm(symbol string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createYybPmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyYybPm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createYybPmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyYybPm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "营业部名称", "买入次数", "买入金额", "卖出次数", "卖出金额", "总金额"}
@@ -174,12 +174,12 @@ func StockDzjyGgMx(symbol string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGgMxSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyGgMx: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createGgMxSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDzjyGgMx: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"交易日期", "代码", "名称", "收盘价", "成交价", "折溢率", "成交量", "成交额", "买方营业部", "卖方营业部"}

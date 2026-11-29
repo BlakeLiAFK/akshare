@@ -13,11 +13,11 @@ func StockBoardIndustryThs() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createIndustryThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryThs: 上游请求或解析失败: %w", err)
 	}
 
 	_ = resp
-	return createIndustryThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryThs: 上游响应缺失或格式无效")
 }
 
 func createIndustryThsSampleData() dataframe.DataFrame {
@@ -40,11 +40,11 @@ func StockBoardIndustryConstThs(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createIndustryConstThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryConstThs: 上游请求或解析失败: %w", err)
 	}
 
 	_ = resp
-	return createIndustryConstThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockBoardIndustryConstThs: 上游响应缺失或格式无效")
 }
 
 func createIndustryConstThsSampleData() dataframe.DataFrame {

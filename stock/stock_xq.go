@@ -30,17 +30,17 @@ func StockXqComments(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, params, headers)
 	if err != nil {
-		return createXqCommentsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockXqComments: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createXqCommentsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockXqComments: 上游请求或解析失败: %w", err)
 	}
 
 	list, ok := result["list"].([]interface{})
 	if !ok {
-		return createXqCommentsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockXqComments: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"用户", "内容", "时间", "转发数", "评论数", "点赞数"}
@@ -95,22 +95,22 @@ func StockXqHot() (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, params, headers)
 	if err != nil {
-		return createXqHotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockXqHot: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createXqHotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockXqHot: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createXqHotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockXqHot: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["list"].([]interface{})
 	if !ok {
-		return createXqHotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockXqHot: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"代码", "名称", "最新价", "涨跌幅", "关注人数", "7日关注变化"}
@@ -150,7 +150,7 @@ func StockWeiboNlp(symbol string) (dataframe.DataFrame, error) {
 	}
 
 	// 微博情感分析接口（简化实现）
-	return createWeiboNlpSampleData(symbol), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockWeiboNlp: 上游响应缺失或格式无效")
 }
 
 func createWeiboNlpSampleData(symbol string) dataframe.DataFrame {
@@ -177,22 +177,22 @@ func StockNewsEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createStockNewsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewsEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createStockNewsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewsEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createStockNewsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewsEm: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["list"].([]interface{})
 	if !ok {
-		return createStockNewsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewsEm: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"时间", "标题", "来源", "链接"}

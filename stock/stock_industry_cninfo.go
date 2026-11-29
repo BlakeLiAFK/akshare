@@ -22,17 +22,17 @@ func StockIndustryCninfo(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, params, headers)
 	if err != nil {
-		return createIndustryCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIndustryCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createIndustryCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"代码", "名称", "证监会行业", "申万行业", "行业代码"}
@@ -78,17 +78,17 @@ func StockIndustryPeCninfo(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, params, headers)
 	if err != nil {
-		return createIndustryPeCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryPeCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIndustryPeCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryPeCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createIndustryPeCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryPeCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"日期", "行业代码", "行业名称", "平均市盈率", "平均市净率", "股息率", "成分股数量"}
@@ -132,12 +132,12 @@ func StockIndustrySw() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createIndustrySwSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySw: 上游请求或解析失败: %w", err)
 	}
 
 	var result []map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIndustrySwSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySw: 上游请求或解析失败: %w", err)
 	}
 
 	hdrs := []string{"行业代码", "行业名称", "成分股数量", "总市值", "流通市值"}
@@ -156,7 +156,7 @@ func StockIndustrySw() (dataframe.DataFrame, error) {
 	}
 
 	if len(dataRecords) <= 1 {
-		return createIndustrySwSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySw: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(dataRecords), nil
@@ -189,17 +189,17 @@ func StockProfileCninfo(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, params, headers)
 	if err != nil {
-		return createProfileCninfoSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockProfileCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createProfileCninfoSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockProfileCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createProfileCninfoSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockProfileCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"字段", "值"}

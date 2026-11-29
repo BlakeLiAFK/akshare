@@ -36,12 +36,12 @@ func StockCgEquityMortgageEm(symbol string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createEquityMortgageSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgEquityMortgageEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createEquityMortgageSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgEquityMortgageEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "质押日期", "质押股数", "质押市值", "质押比例", "质押方", "质权方", "解押日期"}
@@ -104,12 +104,12 @@ func StockCgGuaranteeEm(symbol string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGuaranteeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgGuaranteeEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createGuaranteeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgGuaranteeEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "公告日期", "担保对象", "担保金额", "担保余额", "担保类型", "担保期限"}
@@ -171,12 +171,12 @@ func StockCgLawsuitEm(symbol string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLawsuitSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgLawsuitEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createLawsuitSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgLawsuitEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "公告日期", "诉讼金额", "诉讼类型", "诉讼进展", "原告", "被告"}
@@ -234,12 +234,12 @@ func StockGsrlEm() (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGsrlSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGsrlEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createGsrlSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGsrlEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "公告日期", "每股送股", "每股转增", "每股派息", "分红年度", "股权登记日", "除权除息日"}

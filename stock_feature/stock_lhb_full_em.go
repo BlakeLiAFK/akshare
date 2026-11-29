@@ -15,11 +15,11 @@ func StockLhbGgtjSina(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createLhbGgtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbGgtjSina: 上游请求或解析失败: %w", err)
 	}
 
 	_ = resp
-	return createLhbGgtjSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockLhbGgtjSina: 上游响应缺失或格式无效")
 }
 
 func createLhbGgtjSampleData() dataframe.DataFrame {
@@ -47,22 +47,22 @@ func StockLhbJgmmtjEm(startDate, endDate string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLhbJgmmtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbJgmmtjEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLhbJgmmtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbJgmmtjEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLhbJgmmtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbJgmmtjEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createLhbJgmmtjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbJgmmtjEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票名称", "交易日期", "收盘价", "涨跌幅", "机构买入额", "机构卖出额", "机构净买入"}
@@ -123,22 +123,22 @@ func StockLhbJgstatisticEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLhbJgstatisticSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbJgstatisticEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLhbJgstatisticSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbJgstatisticEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLhbJgstatisticSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbJgstatisticEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createLhbJgstatisticSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbJgstatisticEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票名称", "买入次数", "卖出次数", "买入金额", "卖出金额", "净买入"}
@@ -192,22 +192,22 @@ func StockLhbStockDetailEm(symbol, startDate, endDate string) (dataframe.DataFra
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLhbStockDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbStockDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLhbStockDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbStockDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLhbStockDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbStockDetailEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createLhbStockDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbStockDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"交易日期", "股票代码", "股票名称", "收盘价", "涨跌幅", "上榜原因", "买入额", "卖出额", "净买入"}
@@ -269,22 +269,22 @@ func StockLhbTraderstatisticEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLhbTraderstatisticSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbTraderstatisticEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLhbTraderstatisticSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbTraderstatisticEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLhbTraderstatisticSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbTraderstatisticEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createLhbTraderstatisticSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbTraderstatisticEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"营业部名称", "买入次数", "买入股票数", "买入金额", "卖出次数", "卖出股票数", "卖出金额"}
@@ -332,22 +332,22 @@ func StockLhbYybDetailEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLhbYybDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbYybDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLhbYybDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbYybDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLhbYybDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbYybDetailEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createLhbYybDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbYybDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"交易日期", "股票代码", "股票名称", "买卖方向", "成交金额", "成交占比"}
@@ -406,22 +406,22 @@ func StockLhbYybphEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLhbYybphSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbYybphEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLhbYybphSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbYybphEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLhbYybphSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbYybphEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createLhbYybphSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhbYybphEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "营业部名称", "上榜次数", "买入金额", "卖出金额", "总成交金额"}

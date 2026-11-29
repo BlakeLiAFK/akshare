@@ -131,7 +131,7 @@ func StockProfileDetailEm(symbol string) (dataframe.DataFrame, error) {
 	}
 
 	if len(names) == 0 {
-		return createProfileSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockProfileDetailEm: 上游响应缺失或格式无效")
 	}
 
 	df := dataframe.New(

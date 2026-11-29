@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -13,22 +15,22 @@ func StockEsgMsciSina() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createEsgMsciSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgMsciSina: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createEsgMsciSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgMsciSina: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createEsgMsciSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgMsciSina: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["data"].([]interface{})
 	if !ok {
-		return createEsgMsciSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgMsciSina: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "MSCI评级", "行业", "更新日期"}
@@ -65,22 +67,22 @@ func StockEsgRateSina() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createEsgRateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgRateSina: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createEsgRateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgRateSina: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createEsgRateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgRateSina: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["data"].([]interface{})
 	if !ok {
-		return createEsgRateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgRateSina: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "ESG评级", "E评级", "S评级", "G评级", "更新日期"}
@@ -118,22 +120,22 @@ func StockEsgRftSina() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createEsgRftSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgRftSina: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createEsgRftSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgRftSina: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createEsgRftSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgRftSina: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["data"].([]interface{})
 	if !ok {
-		return createEsgRftSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgRftSina: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "RFT评分", "行业排名", "更新日期"}
@@ -169,22 +171,22 @@ func StockEsgZdSina() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createEsgZdSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgZdSina: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createEsgZdSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgZdSina: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createEsgZdSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgZdSina: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["data"].([]interface{})
 	if !ok {
-		return createEsgZdSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockEsgZdSina: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "中登评级", "评级日期"}

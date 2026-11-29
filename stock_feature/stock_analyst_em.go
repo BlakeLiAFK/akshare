@@ -26,22 +26,22 @@ func StockAnalystEm(year string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createAnalystSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAnalystEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createAnalystSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAnalystEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createAnalystSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAnalystEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createAnalystSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAnalystEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "分析师", "所属机构", "行业", "关注股票数", "评级准确率", "平均收益率", "综合得分"}
@@ -94,22 +94,22 @@ func StockAnalystDetailEm(analystId string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createAnalystDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAnalystDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createAnalystDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAnalystDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createAnalystDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAnalystDetailEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createAnalystDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAnalystDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "研报标题", "评级", "目标价", "发布日期", "收益率"}

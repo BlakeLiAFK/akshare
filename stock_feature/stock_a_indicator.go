@@ -25,22 +25,22 @@ func StockAIndicator(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createIndicatorSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAIndicator: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIndicatorSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAIndicator: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createIndicatorSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAIndicator: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createIndicatorSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAIndicator: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "市盈率", "市净率", "市销率", "市现率", "总市值", "流通市值", "换手率"}

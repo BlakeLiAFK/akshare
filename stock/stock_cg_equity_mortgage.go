@@ -24,17 +24,17 @@ func StockCgEquityMortgageCninfo(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.PostWithCninfoHeaders(url, params)
 	if err != nil {
-		return createCgEquityMortgageSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgEquityMortgageCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createCgEquityMortgageSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgEquityMortgageCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createCgEquityMortgageSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgEquityMortgageCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "公告日期", "出质人", "质权人", "质押数量", "占总股本比例", "质押解除数量", "质押事项", "累计质押占总股本比例"}

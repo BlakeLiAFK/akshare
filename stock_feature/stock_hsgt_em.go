@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -31,22 +33,22 @@ func StockHsgtEmFlow(indicator string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHsgtFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtEmFlow: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHsgtFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtEmFlow: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHsgtFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtEmFlow: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createHsgtFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtEmFlow: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "当日净买入", "累计净买入"}
@@ -85,22 +87,22 @@ func StockHsgtMinEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHsgtMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtMinEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHsgtMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtMinEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHsgtMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtMinEm: 上游响应缺失或格式无效")
 	}
 
 	s2n, ok := data["s2n"].([]interface{})
 	if !ok {
-		return createHsgtMinSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtMinEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"时间", "沪股通净流入", "深股通净流入", "北向净流入"}
@@ -142,22 +144,22 @@ func StockHsgtExchangeRate() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createExchangeRateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtExchangeRate: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createExchangeRateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtExchangeRate: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createExchangeRateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtExchangeRate: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createExchangeRateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHsgtExchangeRate: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "港币买入价", "港币卖出价", "港币中间价"}

@@ -32,22 +32,22 @@ func StockGsrlGsdtEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createGsrlGsdtSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGsrlGsdtEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createGsrlGsdtSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGsrlGsdtEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createGsrlGsdtSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGsrlGsdtEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createGsrlGsdtSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockGsrlGsdtEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "代码", "简称", "事件类型", "具体事项", "交易日"}

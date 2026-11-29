@@ -21,17 +21,17 @@ func StockHoldChangeCninfo(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHoldChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldChangeCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHoldChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldChangeCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createHoldChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldChangeCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"变动日期", "股东名称", "变动数量", "变动后持股", "变动比例", "变动原因"}
@@ -75,17 +75,17 @@ func StockHoldManagementDetailCninfo(symbol string) (dataframe.DataFrame, error)
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHoldManagementDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldManagementDetailCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHoldManagementDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldManagementDetailCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createHoldManagementDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldManagementDetailCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"公告日期", "姓名", "职务", "变动数量", "变动后持股", "变动均价", "变动原因"}
@@ -136,22 +136,22 @@ func StockHoldManagementPersonEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHoldManagementPersonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldManagementPersonEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHoldManagementPersonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldManagementPersonEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHoldManagementPersonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldManagementPersonEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createHoldManagementPersonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldManagementPersonEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"截止日期", "姓名", "职务", "持股数量", "持股比例", "持股变动"}
@@ -188,17 +188,17 @@ func StockHotKeywordEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createHotKeywordSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotKeywordEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHotKeywordSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotKeywordEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createHotKeywordSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotKeywordEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "关键词", "热度", "涨跌幅"}
@@ -241,17 +241,17 @@ func StockHotRankDetailEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHotRankDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHotRankDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createHotRankDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"时间", "排名", "热度", "排名变化"}
@@ -294,17 +294,17 @@ func StockHotRankDetailRealtimeEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHotRankRealtimeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankDetailRealtimeEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHotRankRealtimeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankDetailRealtimeEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHotRankRealtimeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankDetailRealtimeEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"项目", "值"}
@@ -337,17 +337,17 @@ func StockHotRankLatestEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createHotRankLatestSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankLatestEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHotRankLatestSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankLatestEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createHotRankLatestSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankLatestEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "股票代码", "股票名称", "热度", "排名变化"}
@@ -391,17 +391,17 @@ func StockHotRankRelateEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHotRankRelateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankRelateEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHotRankRelateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankRelateEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createHotRankRelateSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotRankRelateEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "相关度", "热度"}

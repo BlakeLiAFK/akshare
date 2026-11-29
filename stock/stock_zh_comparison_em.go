@@ -22,22 +22,22 @@ func StockZhGrowthComparisonEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createZhGrowthComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhGrowthComparisonEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createZhGrowthComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhGrowthComparisonEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createZhGrowthComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhGrowthComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createZhGrowthComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhGrowthComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"指标", "个股", "行业", "排名"}
@@ -72,22 +72,22 @@ func StockZhValuationComparisonEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createZhValuationComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhValuationComparisonEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createZhValuationComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhValuationComparisonEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createZhValuationComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhValuationComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createZhValuationComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhValuationComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"指标", "个股", "行业", "排名"}
@@ -122,22 +122,22 @@ func StockZhDupontComparisonEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createZhDupontComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhDupontComparisonEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createZhDupontComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhDupontComparisonEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createZhDupontComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhDupontComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createZhDupontComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhDupontComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"指标", "个股", "行业", "排名"}
@@ -172,22 +172,22 @@ func StockZhScaleComparisonEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createZhScaleComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhScaleComparisonEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createZhScaleComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhScaleComparisonEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createZhScaleComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhScaleComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createZhScaleComparisonSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhScaleComparisonEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"指标", "个股", "行业", "排名"}

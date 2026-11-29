@@ -118,7 +118,7 @@ type MovieBoxofficeCinemaWeeklyItem struct {
 //   - []MovieBoxofficeRealtimeItem: 实时票房数据列表
 //   - error: 错误信息
 //
-// 注意: 此接口需要解密，当前返回示例数据
+// 注意: 仅解析可直接读取的响应；不能解密时返回错误，不提供示例数据。
 func MovieBoxofficeRealtime() ([]MovieBoxofficeRealtimeItem, error) {
 	today := time.Now().Format("2006-01-02")
 

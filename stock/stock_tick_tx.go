@@ -35,28 +35,28 @@ func StockZhATickTx(symbol, date string) (dataframe.DataFrame, error) {
 	text := resp.String()
 	start := strings.Index(text, "{")
 	if start == -1 {
-		return createTickTxSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhATickTx: 上游响应缺失或格式无效")
 	}
 
 	jsonStr := text[start:]
 	var result map[string]interface{}
 	if err := json.Unmarshal([]byte(jsonStr), &result); err != nil {
-		return createTickTxSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhATickTx: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createTickTxSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhATickTx: 上游响应缺失或格式无效")
 	}
 
 	stockData, ok := data[txSymbol].(map[string]interface{})
 	if !ok {
-		return createTickTxSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhATickTx: 上游响应缺失或格式无效")
 	}
 
 	dayData, ok := stockData["day"].([]interface{})
 	if !ok {
-		return createTickTxSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhATickTx: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "开盘", "收盘", "最高", "最低", "成交量"}
@@ -95,25 +95,25 @@ func StockUsJsSina(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createUsJsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsJsSina: 上游请求或解析失败: %w", err)
 	}
 
 	text := resp.String()
 	if text == "" || !strings.Contains(text, "=") {
-		return createUsJsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsJsSina: 上游响应缺失或格式无效")
 	}
 
 	// 解析新浪格式的数据
 	parts := strings.Split(text, "=")
 	if len(parts) < 2 {
-		return createUsJsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsJsSina: 上游响应缺失或格式无效")
 	}
 
 	dataStr := strings.Trim(parts[1], `";`)
 	fields := strings.Split(dataStr, ",")
 
 	if len(fields) < 10 {
-		return createUsJsSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsJsSina: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"名称", "最新价", "涨跌额", "涨跌幅", "今开", "最高", "最低", "昨收", "成交量", "成交额"}

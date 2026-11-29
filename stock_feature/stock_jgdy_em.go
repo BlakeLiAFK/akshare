@@ -26,22 +26,22 @@ func StockJgdyEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createJgdySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJgdyEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createJgdySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJgdyEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createJgdySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJgdyEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createJgdySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJgdyEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "调研日期", "接待地点", "接待方式", "调研机构数", "接待人员", "公告日期"}
@@ -95,22 +95,22 @@ func StockJgdyDetailEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createJgdyDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJgdyDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createJgdyDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJgdyDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createJgdyDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJgdyDetailEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createJgdyDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJgdyDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "机构名称", "机构类型", "调研人员", "调研日期"}

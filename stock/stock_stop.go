@@ -32,12 +32,12 @@ func StockStopEm() (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createStopSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockStopEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createStopSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockStopEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "停牌时间", "停牌原因", "停牌期限", "预计复牌时间", "所属行业"}
@@ -72,16 +72,7 @@ func createStopSampleData() dataframe.DataFrame {
 
 // StockHkFhpxThs 同花顺-港股分红派息
 func StockHkFhpxThs() (dataframe.DataFrame, error) {
-	url := "http://data.10jqka.com.cn/hkmarket/fhpx/"
-
-	resp, err := utils.Get(url, nil)
-	if err != nil {
-		return createHkFhpxSampleData(), nil
-	}
-
-	// 简化实现，返回示例数据
-	_ = resp
-	return createHkFhpxSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockHkFhpxThs: %w", utils.ErrEndpointUnavailable)
 }
 
 func createHkFhpxSampleData() dataframe.DataFrame {
@@ -107,22 +98,22 @@ func StockHkHotRankEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHkHotRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkHotRankEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHkHotRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkHotRankEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHkHotRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkHotRankEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createHkHotRankSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkHotRankEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "代码", "名称", "最新价", "涨跌幅", "热度", "热度变化"}

@@ -1,5 +1,7 @@
 package stock
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -38,17 +40,17 @@ func StockJsWeiboReport(timePeriod string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createWeiboReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJsWeiboReport: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createWeiboReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJsWeiboReport: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createWeiboReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockJsWeiboReport: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"时间", "指数", "情感指数"}

@@ -15,7 +15,7 @@ func StockInfoBjNameCode() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createInfoBjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoBjNameCode: 上游请求或解析失败: %w", err)
 	}
 
 	// 北交所返回JSONP格式
@@ -23,12 +23,12 @@ func StockInfoBjNameCode() (dataframe.DataFrame, error) {
 	start := strings.Index(text, "[")
 	end := strings.LastIndex(text, "]")
 	if start == -1 || end == -1 {
-		return createInfoBjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoBjNameCode: 上游响应缺失或格式无效")
 	}
 
 	var data []map[string]interface{}
 	if err := json.Unmarshal([]byte(text[start:end+1]), &data); err != nil {
-		return createInfoBjSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoBjNameCode: 上游请求或解析失败: %w", err)
 	}
 
 	headers := []string{"股票代码", "股票简称", "上市日期"}
@@ -74,22 +74,22 @@ func StockInfoChangeName(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoChangeNameSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoChangeName: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoChangeNameSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoChangeName: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createInfoChangeNameSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoChangeName: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createInfoChangeNameSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoChangeName: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"变更日期", "变更前名称", "变更后名称", "变更原因"}
@@ -128,17 +128,17 @@ func StockInfoShDelist() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoDelistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoShDelist: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoDelistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoShDelist: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["result"].([]interface{})
 	if !ok {
-		return createInfoDelistSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoShDelist: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "退市日期", "退市原因"}
@@ -177,17 +177,17 @@ func StockInfoShNameCode(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createInfoShSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoShNameCode: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createInfoShSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoShNameCode: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["result"].([]interface{})
 	if !ok {
-		return createInfoShSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockInfoShNameCode: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "上市日期", "总股本", "流通股本"}
@@ -219,50 +219,17 @@ func createInfoShSampleData() dataframe.DataFrame {
 
 // StockInfoSzDelist 深交所退市股票
 func StockInfoSzDelist() (dataframe.DataFrame, error) {
-	url := "https://www.szse.cn/api/report/ShowReport"
-	params := map[string]string{
-		"SHOWTYPE":  "xlsx",
-		"CATALOGID": "1793",
-		"TABKEY":    "tab1",
-	}
-
-	resp, err := utils.Get(url, params)
-	if err != nil {
-		return createInfoDelistSampleData(), nil
-	}
-
-	// 深交所返回Excel格式，这里返回示例数据
-	_ = resp
-	return createInfoDelistSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockInfoSzDelist: %w", utils.ErrEndpointUnavailable)
 }
 
 // StockInfoSzChangeName 深交所更名历史
 func StockInfoSzChangeName(symbol string) (dataframe.DataFrame, error) {
-	if symbol == "" {
-		return dataframe.DataFrame{}, fmt.Errorf("股票代码不能为空")
-	}
-
-	// 深交所API需要特殊处理
-	return createInfoChangeNameSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockInfoSzChangeName: %w", utils.ErrEndpointUnavailable)
 }
 
 // StockInfoSzNameCode 深交所股票代码
 func StockInfoSzNameCode(symbol string) (dataframe.DataFrame, error) {
-	url := "https://www.szse.cn/api/report/ShowReport"
-	params := map[string]string{
-		"SHOWTYPE":  "xlsx",
-		"CATALOGID": "1110",
-		"TABKEY":    "tab1",
-	}
-
-	resp, err := utils.Get(url, params)
-	if err != nil {
-		return createInfoSzSampleData(), nil
-	}
-
-	// 深交所返回Excel格式
-	_ = resp
-	return createInfoSzSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockInfoSzNameCode: %w", utils.ErrEndpointUnavailable)
 }
 
 func createInfoSzSampleData() dataframe.DataFrame {
@@ -290,22 +257,22 @@ func StockMainFundFlow() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createMainFundFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMainFundFlow: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createMainFundFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMainFundFlow: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createMainFundFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMainFundFlow: 上游响应缺失或格式无效")
 	}
 
 	diff, ok := data["diff"].([]interface{})
 	if !ok {
-		return createMainFundFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMainFundFlow: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "最新价", "涨跌幅", "主力净流入", "主力净流入占比"}
@@ -350,22 +317,22 @@ func StockMarketFundFlow() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createMarketFundFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarketFundFlow: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createMarketFundFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarketFundFlow: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createMarketFundFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarketFundFlow: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createMarketFundFlowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarketFundFlow: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "主力净流入", "小单净流入", "中单净流入", "大单净流入", "超大单净流入"}

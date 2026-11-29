@@ -27,17 +27,17 @@ func StockDisclosureCninfo(symbol, category string) (dataframe.DataFrame, error)
 
 	resp, err := utils.PostForm(url, params)
 	if err != nil {
-		return createDisclosureSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDisclosureCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createDisclosureSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDisclosureCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	announcements, ok := result["announcements"].([]interface{})
 	if !ok {
-		return createDisclosureSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDisclosureCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"序号", "股票代码", "股票名称", "公告标题", "公告类型", "公告日期", "公告链接"}
@@ -86,17 +86,17 @@ func StockIrmCninfo(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createIrmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIrmCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIrmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIrmCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["results"].([]interface{})
 	if !ok {
-		return createIrmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIrmCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "问题", "回答", "提问时间", "回答时间"}

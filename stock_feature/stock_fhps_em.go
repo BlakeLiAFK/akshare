@@ -26,22 +26,22 @@ func StockFhpsEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createFhpsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createFhpsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createFhpsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createFhpsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "每股收益", "每股净资产", "每10股派息", "每10股送股", "每10股转增", "股权登记日", "除权除息日", "公告日期"}
@@ -94,22 +94,22 @@ func StockFhpsDetailEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createFhpsDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createFhpsDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createFhpsDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsDetailEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createFhpsDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFhpsDetailEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"报告期", "代码", "名称", "送转总比例", "送股比例", "转股比例", "现金分红比例", "股权登记日", "除权除息日", "方案进度"}

@@ -31,22 +31,22 @@ func StockFundEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createFundEmSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createFundEmSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createFundEmSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundEm: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createFundEmSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"时间", "主力净流入", "小单净流入", "中单净流入", "大单净流入", "超大单净流入"}
@@ -105,22 +105,22 @@ func StockFundFlowEm(sector string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createFundFlowEmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlowEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createFundFlowEmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlowEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createFundFlowEmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlowEm: 上游响应缺失或格式无效")
 	}
 
 	diff, ok := data["diff"].([]interface{})
 	if !ok {
-		return createFundFlowEmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockFundFlowEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "代码", "名称", "最新价", "涨跌幅", "主力净流入", "主力净占比", "超大单净流入", "超大单净占比", "大单净流入", "大单净占比", "中单净流入", "中单净占比", "小单净流入", "小单净占比"}

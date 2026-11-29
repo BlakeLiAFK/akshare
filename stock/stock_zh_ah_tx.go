@@ -19,22 +19,22 @@ func StockZhAhSpot() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createAhSpotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhSpot: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createAhSpotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhSpot: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createAhSpotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhSpot: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["list"].([]interface{})
 	if !ok || len(list) == 0 {
-		return createAhSpotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhSpot: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "A股代码", "A股名称", "H股代码", "H股名称", "A股价格", "H股价格", "溢价率"}
@@ -71,22 +71,22 @@ func StockZhAhName() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createAhNameSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhName: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createAhNameSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhName: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createAhNameSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhName: 上游响应缺失或格式无效")
 	}
 
 	list, ok := data["list"].([]interface{})
 	if !ok || len(list) == 0 {
-		return createAhNameSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhName: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"A股代码", "A股名称", "H股代码", "H股名称"}
@@ -130,29 +130,29 @@ func StockZhAhDaily(symbol, startDate, endDate, adjust string) (dataframe.DataFr
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createAhDailySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhDaily: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createAhDailySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhDaily: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createAhDailySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhDaily: 上游响应缺失或格式无效")
 	}
 
 	stockData, ok := data[symbol].(map[string]interface{})
 	if !ok {
-		return createAhDailySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockZhAhDaily: 上游响应缺失或格式无效")
 	}
 
 	kline, ok := stockData["day"].([]interface{})
 	if !ok || len(kline) == 0 {
 		kline, ok = stockData["qfqday"].([]interface{})
 		if !ok || len(kline) == 0 {
-			return createAhDailySampleData(), nil
+			return dataframe.DataFrame{}, fmt.Errorf("StockZhAhDaily: 上游响应缺失或格式无效")
 		}
 	}
 

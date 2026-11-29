@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -34,22 +36,22 @@ func StockUsValuationBaidu(symbol, indicator, period string) (dataframe.DataFram
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createUsValuationBaiduSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsValuationBaidu: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createUsValuationBaiduSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsValuationBaidu: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["Result"].(map[string]interface{})
 	if !ok {
-		return createUsValuationBaiduSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsValuationBaidu: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["chartData"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createUsValuationBaiduSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsValuationBaidu: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "数值"}

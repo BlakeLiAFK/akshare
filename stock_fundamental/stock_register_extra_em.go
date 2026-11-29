@@ -43,22 +43,22 @@ func StockAddStock(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createAddStockSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAddStock: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createAddStockSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAddStock: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createAddStockSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAddStock: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createAddStockSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAddStock: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "增发日期", "增发价格", "增发数量", "募集资金", "发行方式"}
@@ -105,22 +105,22 @@ func StockCirculateStockHolder(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createCirculateStockHolderSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCirculateStockHolder: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createCirculateStockHolderSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCirculateStockHolder: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createCirculateStockHolderSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCirculateStockHolder: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createCirculateStockHolderSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCirculateStockHolder: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"截止日期", "股东排名", "股东名称", "持股数量", "持股比例", "增减", "股东性质"}
@@ -167,22 +167,22 @@ func StockRestrictedReleaseStockholderEm(symbol string) (dataframe.DataFrame, er
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createRestrictedStockholderSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRestrictedReleaseStockholderEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createRestrictedStockholderSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRestrictedReleaseStockholderEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createRestrictedStockholderSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRestrictedReleaseStockholderEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createRestrictedStockholderSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRestrictedReleaseStockholderEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"解禁日期", "股东名称", "解禁数量", "解禁市值", "限售类型"}

@@ -18,17 +18,17 @@ func StockIpoSummaryCninfo() (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, nil, headers)
 	if err != nil {
-		return createIpoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIpoSummaryCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIpoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIpoSummaryCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createIpoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIpoSummaryCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"代码", "名称", "发行价格", "发行数量", "募集资金", "发行日期", "上市日期", "中签率"}
@@ -72,17 +72,17 @@ func StockNewCninfo() (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, nil, headers)
 	if err != nil {
-		return createNewStockSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createNewStockSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createNewStockSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockNewCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"代码", "名称", "申购代码", "发行价格", "发行市盈率", "申购日期", "中签公布日", "上市日期"}
@@ -130,17 +130,17 @@ func StockDividendCninfo(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, params, headers)
 	if err != nil {
-		return createDividendSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDividendCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createDividendSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDividendCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createDividendSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDividendCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"代码", "名称", "分红年度", "每股送股", "每股转增", "每股派息", "股权登记日", "除权除息日", "红利发放日"}
@@ -199,12 +199,12 @@ func StockRepurchaseEm() (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createRepurchaseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRepurchaseEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createRepurchaseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRepurchaseEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "最新价", "回购方式", "回购价格区间", "回购金额区间", "已回购金额", "已回购数量", "回购进度", "公告日期"}
@@ -250,17 +250,17 @@ func StockAllotmentCninfo() (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, nil, headers)
 	if err != nil {
-		return createAllotmentSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAllotmentCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createAllotmentSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAllotmentCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createAllotmentSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAllotmentCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"代码", "名称", "配股价格", "配股比例", "配股数量", "募集资金", "股权登记日", "配股除权日", "配股上市日"}

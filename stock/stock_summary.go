@@ -39,7 +39,7 @@ func StockSseSummary() (dataframe.DataFrame, error) {
 	})
 
 	if len(records) <= 1 {
-		return createSseSummarySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSseSummary: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(records), nil
@@ -73,11 +73,11 @@ func StockSzseSummary() (dataframe.DataFrame, error) {
 
 	var result []map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createSzseSummarySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSzseSummary: 上游请求或解析失败: %w", err)
 	}
 
 	if len(result) == 0 {
-		return createSzseSummarySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSzseSummary: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"指标", "数值"}

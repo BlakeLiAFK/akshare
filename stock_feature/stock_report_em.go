@@ -26,22 +26,22 @@ func StockReportEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockReportEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockReportEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockReportEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockReportEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "研报标题", "研报类型", "评级", "机构", "研究员", "发布日期"}
@@ -95,22 +95,22 @@ func StockResearchReportEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createResearchReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockResearchReportEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createResearchReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockResearchReportEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createResearchReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockResearchReportEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createResearchReportSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockResearchReportEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "研报标题", "评级", "目标价", "预测每股收益", "机构", "发布日期"}

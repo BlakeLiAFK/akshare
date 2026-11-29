@@ -45,17 +45,17 @@ func StockCgLawsuitCninfo(symbol, startDate, endDate string) (dataframe.DataFram
 
 	resp, err := utils.PostWithCninfoHeaders(url, params)
 	if err != nil {
-		return createCgLawsuitSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgLawsuitCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createCgLawsuitSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgLawsuitCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createCgLawsuitSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgLawsuitCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"证券代码", "证券简称", "公告统计区间", "诉讼次数", "诉讼金额"}

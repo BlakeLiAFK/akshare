@@ -37,12 +37,12 @@ func StockShareHoldEm(symbol string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createShareHoldSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockShareHoldEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createShareHoldSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockShareHoldEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"报告期", "股东名称", "持股数量", "持股比例", "持股变化", "股东性质"}
@@ -92,17 +92,17 @@ func StockHoldNumCninfo(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, params, headers)
 	if err != nil {
-		return createHoldNumSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldNumCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHoldNumSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldNumCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createHoldNumSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldNumCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"报告期", "股东人数", "较上期变化", "人均持股数", "人均持股金额"}
@@ -163,12 +163,12 @@ func StockHoldControlEm(symbol string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createHoldControlSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldControlEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createHoldControlSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldControlEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"报告期", "实际控制人", "控股比例", "控制类型", "股权结构"}
@@ -228,12 +228,12 @@ func StockShareChangesEm(symbol string) (dataframe.DataFrame, error) {
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createShareChangesSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockShareChangesEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createShareChangesSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockShareChangesEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"变动日期", "变动原因", "总股本", "流通股本", "限售股本", "变动比例"}

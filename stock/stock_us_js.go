@@ -18,24 +18,24 @@ func StockUsJs(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createUsJsDetailSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsJs: 上游请求或解析失败: %w", err)
 	}
 
 	text := resp.String()
 	if text == "" || !strings.Contains(text, "=") {
-		return createUsJsDetailSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsJs: 上游响应缺失或格式无效")
 	}
 
 	parts := strings.Split(text, "=")
 	if len(parts) < 2 {
-		return createUsJsDetailSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsJs: 上游响应缺失或格式无效")
 	}
 
 	dataStr := strings.Trim(parts[1], `";`)
 	fields := strings.Split(dataStr, ",")
 
 	if len(fields) < 20 {
-		return createUsJsDetailSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsJs: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"项目", "值"}

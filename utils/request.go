@@ -49,6 +49,9 @@ func init() {
 	})
 }
 
+// ErrEndpointUnavailable indicates that this API has no verified live adapter.
+var ErrEndpointUnavailable = errors.New("此接口暂无可用的真实数据适配器")
+
 // HTTPStatusError indicates that a data source rejected an HTTP request.
 type HTTPStatusError struct {
 	StatusCode int

@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -20,17 +22,17 @@ func StockSnsSseinfo(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createSnsSseinfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSnsSseinfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createSnsSseinfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSnsSseinfo: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["feeds"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createSnsSseinfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockSnsSseinfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "公司简称", "问题", "提问时间", "回复", "回复时间"}

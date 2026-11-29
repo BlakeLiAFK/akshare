@@ -26,22 +26,22 @@ func StockMarginEm(startDate, endDate string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createMarginEmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarginEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createMarginEmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarginEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createMarginEmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarginEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createMarginEmSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarginEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "股票代码", "股票名称", "融资余额", "融资买入额", "融资偿还额", "融券余量", "融券卖出量", "融券偿还量", "融资融券余额"}
@@ -84,11 +84,11 @@ func StockMarginSse(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createMarginSseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarginSse: 上游请求或解析失败: %w", err)
 	}
 
 	_ = resp
-	return createMarginSseSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockMarginSse: 上游响应缺失或格式无效")
 }
 
 func createMarginSseSampleData() dataframe.DataFrame {
@@ -115,11 +115,11 @@ func StockMarginSzse(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createMarginSzseSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockMarginSzse: 上游请求或解析失败: %w", err)
 	}
 
 	_ = resp
-	return createMarginSzseSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockMarginSzse: 上游响应缺失或格式无效")
 }
 
 func createMarginSzseSampleData() dataframe.DataFrame {

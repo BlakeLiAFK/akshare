@@ -22,17 +22,17 @@ func StockIndustrySwDaily(symbol, startDate, endDate string) (dataframe.DataFram
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createIndustrySwDailySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwDaily: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIndustrySwDailySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwDaily: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createIndustrySwDailySampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwDaily: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "开盘", "最高", "最低", "收盘", "成交量", "成交额", "涨跌幅"}
@@ -67,17 +67,17 @@ func StockIndustrySwConstituent(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createIndustrySwConstituentSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwConstituent: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIndustrySwConstituentSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwConstituent: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createIndustrySwConstituentSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwConstituent: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票名称", "纳入日期", "最新权重"}
@@ -104,17 +104,17 @@ func StockIndustrySwIndex() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createIndustrySwIndexSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwIndex: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIndustrySwIndexSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwIndex: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createIndustrySwIndexSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwIndex: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"指数代码", "指数名称", "最新点位", "涨跌幅", "成交量", "成交额", "更新时间"}
@@ -168,17 +168,17 @@ func StockIndustrySwSpot() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createIndustrySwSpotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwSpot: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createIndustrySwSpotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwSpot: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createIndustrySwSpotSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustrySwSpot: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "指数代码", "指数名称", "昨收", "今开", "最新", "最高", "最低", "涨跌", "涨跌幅", "成交量", "成交额"}

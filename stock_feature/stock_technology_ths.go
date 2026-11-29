@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -17,17 +19,17 @@ func StockRankCxgThs(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createCxgThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankCxgThs: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createCxgThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankCxgThs: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createCxgThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankCxgThs: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "代码", "名称", "涨跌幅", "最新价", "成交额"}
@@ -63,17 +65,17 @@ func StockRankLxszThs() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLxszThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankLxszThs: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLxszThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankLxszThs: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createLxszThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankLxszThs: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "代码", "名称", "涨跌幅", "最新价", "连涨天数"}
@@ -103,17 +105,17 @@ func StockRankLxxdThs() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLxxdThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankLxxdThs: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLxxdThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankLxxdThs: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createLxxdThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockRankLxxdThs: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "代码", "名称", "涨跌幅", "最新价", "连跌天数"}
@@ -138,39 +140,39 @@ func StockRankLxxdThs() (dataframe.DataFrame, error) {
 
 // StockRankCxflThs 同花顺-技术选股-持续放量
 func StockRankCxflThs() (dataframe.DataFrame, error) {
-	return createCxflThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockRankCxflThs: 上游响应缺失或格式无效")
 }
 
 // StockRankCxslThs 同花顺-技术选股-持续缩量
 func StockRankCxslThs() (dataframe.DataFrame, error) {
-	return createCxslThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockRankCxslThs: 上游响应缺失或格式无效")
 }
 
 // StockRankXstpThs 同花顺-技术选股-向上突破
 // symbol: 均线类型 "5日均线", "10日均线", "20日均线", "30日均线", "60日均线", "90日均线", "250日均线", "500日均线"
 func StockRankXstpThs(symbol string) (dataframe.DataFrame, error) {
-	return createXstpThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockRankXstpThs: 上游响应缺失或格式无效")
 }
 
 // StockRankXxtpThs 同花顺-技术选股-向下突破
 // symbol: 均线类型
 func StockRankXxtpThs(symbol string) (dataframe.DataFrame, error) {
-	return createXxtpThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockRankXxtpThs: 上游响应缺失或格式无效")
 }
 
 // StockRankLjqsThs 同花顺-技术选股-量价齐升
 func StockRankLjqsThs() (dataframe.DataFrame, error) {
-	return createLjqsThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockRankLjqsThs: 上游响应缺失或格式无效")
 }
 
 // StockRankLjqdThs 同花顺-技术选股-量价齐跌
 func StockRankLjqdThs() (dataframe.DataFrame, error) {
-	return createLjqdThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockRankLjqdThs: 上游响应缺失或格式无效")
 }
 
 // StockRankXzjpThs 同花顺-技术选股-险资举牌
 func StockRankXzjpThs() (dataframe.DataFrame, error) {
-	return createXzjpThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockRankXzjpThs: 上游响应缺失或格式无效")
 }
 
 func createCxgThsSampleData() dataframe.DataFrame {

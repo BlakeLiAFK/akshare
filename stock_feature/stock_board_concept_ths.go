@@ -13,11 +13,11 @@ func StockBoardConceptThs() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createConceptThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptThs: 上游请求或解析失败: %w", err)
 	}
 
 	_ = resp
-	return createConceptThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptThs: 上游响应缺失或格式无效")
 }
 
 func createConceptThsSampleData() dataframe.DataFrame {
@@ -40,11 +40,11 @@ func StockBoardConceptConstThs(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createConceptConstThsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptConstThs: 上游请求或解析失败: %w", err)
 	}
 
 	_ = resp
-	return createConceptConstThsSampleData(), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockBoardConceptConstThs: 上游响应缺失或格式无效")
 }
 
 func createConceptConstThsSampleData() dataframe.DataFrame {

@@ -1,5 +1,7 @@
 package stock
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -17,17 +19,17 @@ func StockHkFhpxDetailThs(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHkFhpxDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkFhpxDetailThs: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHkFhpxDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkFhpxDetailThs: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createHkFhpxDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHkFhpxDetailThs: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"公告日期", "分红年度", "每股派息", "除权日", "派息日", "股权登记日"}

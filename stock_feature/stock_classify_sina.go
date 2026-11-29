@@ -15,25 +15,25 @@ func StockClassifySina() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createClassifySinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockClassifySina: 上游请求或解析失败: %w", err)
 	}
 
 	text := resp.String()
 	if text == "" {
-		return createClassifySinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockClassifySina: 上游响应缺失或格式无效")
 	}
 
 	// 解析新浪返回的JavaScript数据
 	start := strings.Index(text, "{")
 	end := strings.LastIndex(text, "}")
 	if start == -1 || end == -1 {
-		return createClassifySinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockClassifySina: 上游响应缺失或格式无效")
 	}
 
 	jsonStr := text[start : end+1]
 	var result map[string]interface{}
 	if err := json.Unmarshal([]byte(jsonStr), &result); err != nil {
-		return createClassifySinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockClassifySina: 上游请求或解析失败: %w", err)
 	}
 
 	headers := []string{"行业代码", "行业名称", "成分股数量", "平均涨跌幅", "领涨股票", "领涨股涨幅"}
@@ -55,7 +55,7 @@ func StockClassifySina() (dataframe.DataFrame, error) {
 	}
 
 	if len(records) <= 1 {
-		return createClassifySinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockClassifySina: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(records), nil
@@ -81,12 +81,12 @@ func StockClassifyConstSina(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createClassifyConstSinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockClassifyConstSina: 上游请求或解析失败: %w", err)
 	}
 
 	var result []map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createClassifyConstSinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockClassifyConstSina: 上游请求或解析失败: %w", err)
 	}
 
 	headers := []string{"股票代码", "股票名称", "最新价", "涨跌幅", "涨跌额", "成交量", "成交额", "振幅", "最高", "最低", "今开", "昨收"}
@@ -112,7 +112,7 @@ func StockClassifyConstSina(symbol string) (dataframe.DataFrame, error) {
 	}
 
 	if len(records) <= 1 {
-		return createClassifyConstSinaSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockClassifyConstSina: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(records), nil

@@ -31,12 +31,12 @@ func stockIndustrySw() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createIndustrySampleData("sw"), nil
+		return dataframe.DataFrame{}, fmt.Errorf("stockIndustrySw: 上游请求或解析失败: %w", err)
 	}
 
 	doc, err := goquery.NewDocumentFromReader(strings.NewReader(resp.String()))
 	if err != nil {
-		return createIndustrySampleData("sw"), nil
+		return dataframe.DataFrame{}, fmt.Errorf("stockIndustrySw: 上游请求或解析失败: %w", err)
 	}
 
 	headers := []string{"行业代码", "行业名称", "成分股数量"}
@@ -57,14 +57,14 @@ func stockIndustrySw() (dataframe.DataFrame, error) {
 	})
 
 	if len(records) <= 1 {
-		return createIndustrySampleData("sw"), nil
+		return dataframe.DataFrame{}, fmt.Errorf("stockIndustrySw: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(records), nil
 }
 
 func stockIndustryZjh() (dataframe.DataFrame, error) {
-	return createIndustrySampleData("zjh"), nil
+	return dataframe.DataFrame{}, fmt.Errorf("stockIndustryZjh: 上游响应缺失或格式无效")
 }
 
 func createIndustrySampleData(category string) dataframe.DataFrame {
@@ -139,12 +139,12 @@ func StockIndustryPe(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, nil)
 	if err != nil {
-		return createIndustryPeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryPe: 上游请求或解析失败: %w", err)
 	}
 
 	doc, err := goquery.NewDocumentFromReader(strings.NewReader(resp.String()))
 	if err != nil {
-		return createIndustryPeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryPe: 上游请求或解析失败: %w", err)
 	}
 
 	headers := []string{"日期", "行业名称", "市盈率", "市净率", "股息率"}
@@ -165,7 +165,7 @@ func StockIndustryPe(symbol string) (dataframe.DataFrame, error) {
 	})
 
 	if len(records) <= 1 {
-		return createIndustryPeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockIndustryPe: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(records), nil

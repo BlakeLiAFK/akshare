@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -30,17 +32,17 @@ func StockAPe(market string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createPeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPe: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createPeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPe: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createPeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPe: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "市盈率-等权", "市盈率-中位数", "分位数"}
@@ -84,17 +86,17 @@ func StockAPb(market string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createPbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPb: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createPbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPb: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createPbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockAPb: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "市净率-等权", "市净率-中位数", "分位数"}

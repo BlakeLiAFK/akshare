@@ -45,17 +45,17 @@ func StockCgGuaranteeCninfo(symbol, startDate, endDate string) (dataframe.DataFr
 
 	resp, err := utils.PostWithCninfoHeaders(url, params)
 	if err != nil {
-		return createCgGuaranteeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgGuaranteeCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createCgGuaranteeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgGuaranteeCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createCgGuaranteeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCgGuaranteeCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"证券代码", "证券简称", "公告统计区间", "担保笔数", "担保金额", "归属于母公司所有者权益", "担保金融占净资产比例"}

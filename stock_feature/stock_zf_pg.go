@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -22,22 +24,22 @@ func StockQbzfEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createQbzfSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockQbzfEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createQbzfSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockQbzfEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createQbzfSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockQbzfEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createQbzfSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockQbzfEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "增发价格", "发行数量", "募集资金", "发行日期", "增发方式", "增发目的", "锁定期", "发行对象"}
@@ -79,22 +81,22 @@ func StockPgEm() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createPgSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockPgEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createPgSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockPgEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createPgSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockPgEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createPgSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockPgEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "配股价格", "配股比例", "配股数量", "募集资金", "股权登记日", "除权日", "缴款起始日", "缴款截止日"}

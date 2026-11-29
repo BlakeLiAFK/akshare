@@ -24,22 +24,22 @@ func StockYzxdrEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createYzxdrSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYzxdrEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createYzxdrSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYzxdrEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createYzxdrSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYzxdrEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createYzxdrSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYzxdrEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票名称", "机构名称", "研究员", "报告日期", "预测年度", "预测EPS", "预测PE", "目标价", "评级"}

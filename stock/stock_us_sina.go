@@ -34,13 +34,13 @@ func StockUsSpotSina(symbol string) (dataframe.DataFrame, error) {
 	start := strings.Index(text, "[")
 	end := strings.LastIndex(text, "]")
 	if start == -1 || end == -1 {
-		return createUsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsSpotSina: 上游响应缺失或格式无效")
 	}
 
 	jsonStr := text[start : end+1]
 	var data []map[string]interface{}
 	if err := json.Unmarshal([]byte(jsonStr), &data); err != nil {
-		return createUsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsSpotSina: 上游请求或解析失败: %w", err)
 	}
 
 	headers := []string{"代码", "名称", "最新价", "涨跌额", "涨跌幅", "昨收", "今开", "最高", "最低", "成交量", "成交额", "市值"}
@@ -137,13 +137,13 @@ func StockUsFamousSina(symbol string) (dataframe.DataFrame, error) {
 	start := strings.Index(text, "[")
 	end := strings.LastIndex(text, "]")
 	if start == -1 || end == -1 {
-		return createUsFamousSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsFamousSina: 上游响应缺失或格式无效")
 	}
 
 	jsonStr := text[start : end+1]
 	var data []map[string]interface{}
 	if err := json.Unmarshal([]byte(jsonStr), &data); err != nil {
-		return createUsFamousSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsFamousSina: 上游请求或解析失败: %w", err)
 	}
 
 	headers := []string{"代码", "名称", "最新价", "涨跌幅", "成交量", "市值"}
@@ -196,13 +196,13 @@ func StockUsPinkSina() (dataframe.DataFrame, error) {
 	start := strings.Index(text, "[")
 	end := strings.LastIndex(text, "]")
 	if start == -1 || end == -1 {
-		return createUsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsPinkSina: 上游响应缺失或格式无效")
 	}
 
 	jsonStr := text[start : end+1]
 	var data []map[string]interface{}
 	if err := json.Unmarshal([]byte(jsonStr), &data); err != nil {
-		return createUsSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsPinkSina: 上游请求或解析失败: %w", err)
 	}
 
 	headers := []string{"代码", "名称", "最新价", "涨跌幅", "成交量", "市值"}

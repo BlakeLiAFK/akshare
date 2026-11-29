@@ -32,17 +32,17 @@ func StockShareChangeCninfo(symbol, startDate, endDate string) (dataframe.DataFr
 
 	resp, err := utils.PostWithCninfoHeaders(url, params)
 	if err != nil {
-		return createShareChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockShareChangeCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createShareChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockShareChangeCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok || len(records) == 0 {
-		return createShareChangeSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockShareChangeCninfo: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"证券代码", "证券简称", "变动日期", "变动原因", "总股本", "流通股", "流通A股", "高管股", "限售A股", "流通B股", "限售B股", "流通H股"}

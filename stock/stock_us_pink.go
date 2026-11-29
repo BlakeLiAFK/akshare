@@ -26,22 +26,22 @@ func StockUsPink() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createUsPinkSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsPink: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createUsPinkSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsPink: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createUsPinkSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsPink: 上游响应缺失或格式无效")
 	}
 
 	diff, ok := data["diff"].([]interface{})
 	if !ok {
-		return createUsPinkSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockUsPink: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "代码", "名称", "最新价", "涨跌幅", "涨跌额", "成交量", "成交额", "振幅", "最高", "最低", "今开", "昨收"}

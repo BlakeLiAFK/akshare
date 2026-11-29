@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -31,22 +33,22 @@ func StockHotFollowXq(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHotFollowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotFollowXq: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHotFollowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotFollowXq: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHotFollowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotFollowXq: 上游响应缺失或格式无效")
 	}
 
 	items, ok := data["items"].([]interface{})
 	if !ok || len(items) == 0 {
-		return createHotFollowSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotFollowXq: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "代码", "名称", "关注人数", "关注增量"}
@@ -92,22 +94,22 @@ func StockHotTweetXq(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHotTweetSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotTweetXq: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHotTweetSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotTweetXq: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHotTweetSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotTweetXq: 上游响应缺失或格式无效")
 	}
 
 	items, ok := data["items"].([]interface{})
 	if !ok || len(items) == 0 {
-		return createHotTweetSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotTweetXq: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "代码", "名称", "讨论数", "讨论增量"}
@@ -153,22 +155,22 @@ func StockHotDealXq(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createHotDealSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotDealXq: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHotDealSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotDealXq: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createHotDealSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotDealXq: 上游响应缺失或格式无效")
 	}
 
 	items, ok := data["items"].([]interface{})
 	if !ok || len(items) == 0 {
-		return createHotDealSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHotDealXq: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"排名", "代码", "名称", "交易热度", "热度增量"}

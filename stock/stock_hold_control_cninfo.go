@@ -1,5 +1,7 @@
 package stock
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -21,17 +23,17 @@ func StockHoldControlCninfo(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, params, headers)
 	if err != nil {
-		return createHoldControlCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldControlCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHoldControlCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldControlCninfo: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createHoldControlCninfoSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldControlCninfo: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"代码", "名称", "实际控制人", "控制人类型", "持股比例", "控股路径", "公告日期"}
@@ -78,17 +80,17 @@ func StockHoldNumCninfoDetail(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.GetWithHeaders(url, params, headers)
 	if err != nil {
-		return createHoldNumDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldNumCninfoDetail: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createHoldNumDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldNumCninfoDetail: 上游请求或解析失败: %w", err)
 	}
 
 	records, ok := result["records"].([]interface{})
 	if !ok {
-		return createHoldNumDetailSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockHoldNumCninfoDetail: 上游响应缺失或格式无效")
 	}
 
 	hdrs := []string{"代码", "名称", "股东人数", "较上期变化", "变化比例", "人均持股数", "人均持股金额", "截止日期", "公告日期"}

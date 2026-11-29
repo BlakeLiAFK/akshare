@@ -38,22 +38,22 @@ func StockCyqEm(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createCyqSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCyqEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createCyqSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCyqEm: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].(map[string]interface{})
 	if !ok {
-		return createCyqSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCyqEm: 上游响应缺失或格式无效")
 	}
 
 	klines, ok := data["klines"].([]interface{})
 	if !ok {
-		return createCyqSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCyqEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"日期", "价格", "获利比例", "平均成本", "70%成本区间", "90%成本区间", "集中度"}
@@ -70,7 +70,7 @@ func StockCyqEm(symbol string) (dataframe.DataFrame, error) {
 	}
 
 	if len(records) <= 1 {
-		return createCyqSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCyqEm: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(records), nil
@@ -112,11 +112,11 @@ func StockCyqDetailEm(symbol, date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createCyqDetailSampleData(symbol), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockCyqDetailEm: 上游请求或解析失败: %w", err)
 	}
 
 	_ = resp
-	return createCyqDetailSampleData(symbol), nil
+	return dataframe.DataFrame{}, fmt.Errorf("StockCyqDetailEm: 上游响应缺失或格式无效")
 }
 
 func createCyqDetailSampleData(symbol string) dataframe.DataFrame {

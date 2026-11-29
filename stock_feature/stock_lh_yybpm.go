@@ -1,5 +1,7 @@
 package stock_feature
 
+import "fmt"
+
 import (
 	"encoding/json"
 
@@ -23,22 +25,22 @@ func StockLhYybMost() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLhYybMostSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybMost: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLhYybMostSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybMost: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLhYybMostSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybMost: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createLhYybMostSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybMost: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"营业部名称", "上榜次数", "买入次数", "卖出次数", "买入金额", "卖出金额"}
@@ -77,22 +79,22 @@ func StockLhYybCapital() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLhYybCapitalSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybCapital: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLhYybCapitalSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybCapital: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLhYybCapitalSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybCapital: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createLhYybCapitalSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybCapital: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"营业部名称", "买入总金额", "卖出总金额", "净买入金额", "上榜次数"}
@@ -130,22 +132,22 @@ func StockLhYybControl() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createLhYybControlSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybControl: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createLhYybControlSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybControl: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createLhYybControlSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybControl: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createLhYybControlSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockLhYybControl: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"营业部名称", "上榜股票只数", "累计买入金额", "买入股票只数", "累计卖出金额", "卖出股票只数"}

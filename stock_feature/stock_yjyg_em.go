@@ -24,22 +24,22 @@ func StockYjygEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createYjygSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYjygEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createYjygSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYjygEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createYjygSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYjygEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createYjygSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYjygEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "预告类型", "业绩变动", "预告净利润下限", "预告净利润上限", "上年同期净利润", "公告日期"}
@@ -88,22 +88,22 @@ func StockYjkbEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createYjkbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYjkbEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createYjkbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYjkbEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createYjkbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYjkbEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok {
-		return createYjkbSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockYjkbEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"股票代码", "股票简称", "每股收益", "营业收入", "营业收入同比", "净利润", "净利润同比", "每股净资产", "净资产收益率", "公告日期"}

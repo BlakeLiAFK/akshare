@@ -18,17 +18,17 @@ func StockConceptFutu() (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createConceptFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockConceptFutu: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createConceptFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockConceptFutu: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createConceptFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockConceptFutu: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "板块代码", "板块名称", "涨跌幅", "领涨股", "成分股数量"}
@@ -50,7 +50,7 @@ func StockConceptFutu() (dataframe.DataFrame, error) {
 	}
 
 	if len(records) <= 1 {
-		return createConceptFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockConceptFutu: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(records), nil
@@ -79,17 +79,17 @@ func StockConceptConstFutu(symbol string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createConceptConstFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockConceptConstFutu: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createConceptConstFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockConceptConstFutu: 上游请求或解析失败: %w", err)
 	}
 
 	data, ok := result["data"].([]interface{})
 	if !ok {
-		return createConceptConstFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockConceptConstFutu: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"序号", "股票代码", "股票名称", "最新价", "涨跌幅", "成交量", "成交额"}
@@ -112,7 +112,7 @@ func StockConceptConstFutu(symbol string) (dataframe.DataFrame, error) {
 	}
 
 	if len(records) <= 1 {
-		return createConceptConstFutuSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockConceptConstFutu: 上游响应缺失或格式无效")
 	}
 
 	return dataframe.LoadRecords(records), nil

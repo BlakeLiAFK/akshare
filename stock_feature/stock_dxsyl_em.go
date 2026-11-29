@@ -26,22 +26,22 @@ func StockDxsylEm(date string) (dataframe.DataFrame, error) {
 
 	resp, err := utils.Get(url, params)
 	if err != nil {
-		return createDxsylSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDxsylEm: 上游请求或解析失败: %w", err)
 	}
 
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return createDxsylSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDxsylEm: 上游请求或解析失败: %w", err)
 	}
 
 	resultData, ok := result["result"].(map[string]interface{})
 	if !ok {
-		return createDxsylSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDxsylEm: 上游响应缺失或格式无效")
 	}
 
 	data, ok := resultData["data"].([]interface{})
 	if !ok || len(data) == 0 {
-		return createDxsylSampleData(), nil
+		return dataframe.DataFrame{}, fmt.Errorf("StockDxsylEm: 上游响应缺失或格式无效")
 	}
 
 	headers := []string{"代码", "名称", "发行价", "开盘价", "收盘价", "开盘涨幅", "收盘涨幅", "中签率", "申购日期", "上市日期"}
