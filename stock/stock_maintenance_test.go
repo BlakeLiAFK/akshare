@@ -45,3 +45,15 @@ func TestMaintenanceBidAskNeverReturnsSampleData(t *testing.T) {
 	require.ErrorIs(t, err, source)
 	require.Zero(t, rows.Nrow())
 }
+
+func TestMaintenanceSpotChangingTotal(t *testing.T) {
+	testhttp.Stub(t, func(r *http.Request) (int, string, error) {
+		if r.URL.Query().Get("pn") == "1" {
+			return 200, `{"data":{"total":3,"diff":[{"f12":"000001"}]}}`, nil
+		}
+		return 200, `{"data":{"total":2,"diff":[{"f12":"600000"}]}}`, nil
+	})
+	rows, err := StockZhASpotEm()
+	require.ErrorContains(t, err, "数据总数从 3 变为 2")
+	require.Nil(t, rows)
+}

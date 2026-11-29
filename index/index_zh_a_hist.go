@@ -2,22 +2,39 @@ package index
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/BlakeLiAFK/akshare/internal/eastmoney"
 	"github.com/BlakeLiAFK/akshare/utils"
 	"github.com/tidwall/gjson"
 )
 
 var (
-	codeIDMap sync.Map // 指数代码ID缓存
+	codeIDMap  sync.Map // Stores one immutable index-code map.
+	codeIDInit sync.Mutex
 )
 
 // IndexCodeIDMapEM 获取东方财富指数代码ID映射
 // 使用缓存提高性能
 func IndexCodeIDMapEM() (map[string]string, error) {
+	codes, err := indexCodeIDSnapshot()
+	if err != nil {
+		return nil, err
+	}
+	return maps.Clone(codes), nil
+}
+
+func indexCodeIDSnapshot() (map[string]string, error) {
 	// 尝试从缓存获取
+	if m, ok := codeIDMap.Load("map"); ok {
+		return m.(map[string]string), nil
+	}
+
+	codeIDInit.Lock()
+	defer codeIDInit.Unlock()
 	if m, ok := codeIDMap.Load("map"); ok {
 		return m.(map[string]string), nil
 	}
@@ -31,8 +48,8 @@ func IndexCodeIDMapEM() (map[string]string, error) {
 		"ut":     "bd1d9ddb04089700cf9c27f6f7426281",
 		"fltt":   "2",
 		"invt":   "2",
-		"fid":    "f3",
-		"fs":     "b:MK0010,m:1+t:1,m:0 t:5,m:1+s:3,m:0+t:5,m:2",
+		"fid":    "f12",
+		"fs":     "b:MK0010,m:1 t:1,m:0 t:5,m:1 s:3,m:2",
 		"fields": "f3,f12,f13",
 	}
 
@@ -40,21 +57,20 @@ func IndexCodeIDMapEM() (map[string]string, error) {
 		"Referer": "https://finance.eastmoney.com/",
 	}
 
-	resp, err := utils.GetWithHeaders(url, params, headers)
+	rows, err := eastmoney.List(url, params, headers)
 	if err != nil {
 		return nil, fmt.Errorf("获取指数代码映射失败: %w", err)
 	}
-
-	// 解析所有分页数据
-	result := gjson.Get(resp.String(), "data.diff")
-	codeMap := make(map[string]string)
-
-	for _, item := range result.Array() {
-		code := item.Get("f12").String()
-		id := item.Get("f13").String()
-		if code != "" && id != "" {
-			codeMap[code] = id
+	if len(rows) == 0 {
+		return nil, fmt.Errorf("指数代码映射为空")
+	}
+	codeMap := make(map[string]string, len(rows))
+	for _, item := range rows {
+		code, id := item.Get("f12").String(), item.Get("f13").String()
+		if id == "" {
+			return nil, fmt.Errorf("指数 %s 缺少市场 ID", code)
 		}
+		codeMap[code] = id
 	}
 
 	// 存入缓存
@@ -87,7 +103,7 @@ func IndexCodeIDMapEM() (map[string]string, error) {
 //	}
 func IndexZHAHist(symbol, period, startDate, endDate string) ([]IndexKLine, error) {
 	// 获取指数代码ID映射
-	codeMap, err := IndexCodeIDMapEM()
+	codeMap, err := indexCodeIDSnapshot()
 	if err != nil {
 		return nil, err
 	}
@@ -229,7 +245,7 @@ func filterByDate(klines []IndexKLine, startDate, endDate string) []IndexKLine {
 //   - error: 错误信息
 func IndexZHAHistMinEM(symbol, period, startDate, endDate string) ([]IndexIntradayQuote, error) {
 	// 获取指数代码ID映射
-	codeMap, err := IndexCodeIDMapEM()
+	codeMap, err := indexCodeIDSnapshot()
 	if err != nil {
 		return nil, err
 	}
