@@ -543,13 +543,13 @@ func ToolTradeDateHistSina() ([]TradeDate, error) {
 				_ = jsonResult // 避免未使用变量警告
 				for _, item := range arr {
 					if dateVal, ok := item.(time.Time); ok {
-						dates = append(dates, TradeDate{Date: dateVal})
+						dates = append(dates, TradeDate{Date: dateVal.UTC()})
 					} else if timestamp, ok := item.(int64); ok {
-						dates = append(dates, TradeDate{Date: time.Unix(timestamp/1000, 0)})
+						dates = append(dates, TradeDate{Date: time.UnixMilli(timestamp).UTC()})
 					} else if dateStr, ok := item.(string); ok {
 						parsedTime, err := time.Parse(time.RFC3339, dateStr)
 						if err == nil {
-							dates = append(dates, TradeDate{Date: parsedTime})
+							dates = append(dates, TradeDate{Date: parsedTime.UTC()})
 						}
 					}
 				}
@@ -578,7 +578,7 @@ func ToolTradeDateHistSina() ([]TradeDate, error) {
 				}
 				for _, format := range formats {
 					if t, err := time.Parse(format, line); err == nil {
-						dates = append(dates, TradeDate{Date: t})
+						dates = append(dates, TradeDate{Date: t.UTC()})
 						break
 					}
 				}
@@ -586,6 +586,9 @@ func ToolTradeDateHistSina() ([]TradeDate, error) {
 		}
 	}
 
+	if len(dates) == 0 {
+		return nil, fmt.Errorf("交易日历未解码出任何有效日期")
+	}
 	// 补充缺失的日期 (1992-05-04)
 	missingDate := time.Date(1992, 5, 4, 0, 0, 0, 0, time.UTC)
 	found := false

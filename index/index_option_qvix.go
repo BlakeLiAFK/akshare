@@ -2,7 +2,10 @@ package index
 
 import (
 	"encoding/csv"
+	"errors"
 	"fmt"
+	"math"
+	"strconv"
 	"strings"
 	"time"
 
@@ -10,6 +13,9 @@ import (
 	"golang.org/x/text/encoding/simplifiedchinese"
 	"golang.org/x/text/transform"
 )
+
+// ErrQVIXDiscontinued indicates that the provider no longer computes a series.
+var ErrQVIXDiscontinued = errors.New("数据源已停止计算股指期权 QVIX 分时序列")
 
 // OptionQvixDaily 期权波动率指数日线数据
 type OptionQvixDaily struct {
@@ -41,15 +47,12 @@ var qvixColumnMap = map[string][]int{
 
 // 期权波动率指数分时URL映射
 var qvixMinURLMap = map[string]string{
-	"50ETF":     "http://1.optbbs.com/d/csv/d/vix50.csv",
-	"300ETF":    "http://1.optbbs.com/d/csv/d/vix300.csv",
-	"500ETF":    "http://1.optbbs.com/d/csv/d/vix500.csv",
-	"CYB":       "http://1.optbbs.com/d/csv/d/vixcyb.csv",
-	"KCB":       "http://1.optbbs.com/d/csv/d/vixkcb.csv",
-	"100ETF":    "http://1.optbbs.com/d/csv/d/vix100.csv",
-	"300Index":  "http://1.optbbs.com/d/csv/d/vixindex.csv",
-	"1000Index": "http://1.optbbs.com/d/csv/d/vixindex1000.csv",
-	"50Index":   "http://1.optbbs.com/d/csv/d/vix50index.csv",
+	"50ETF":  "http://1.optbbs.com/d/csv/d/vix50.csv",
+	"300ETF": "http://1.optbbs.com/d/csv/d/vix300.csv",
+	"500ETF": "http://1.optbbs.com/d/csv/d/vix500.csv",
+	"CYB":    "http://1.optbbs.com/d/csv/d/vixcyb.csv",
+	"KCB":    "http://1.optbbs.com/d/csv/d/vixkcb.csv",
+	"100ETF": "http://1.optbbs.com/d/csv/d/vix100.csv",
 }
 
 // fetchQvixDaily 获取期权波动率指数日线数据
@@ -131,12 +134,16 @@ func fetchQvixMin(symbol string) ([]OptionQvixMin, error) {
 			continue
 		}
 
-		result = append(result, OptionQvixMin{
-			Time: row[0],
-			Qvix: utils.MustParseFloat(row[1]),
-		})
+		value, err := strconv.ParseFloat(strings.TrimSpace(row[1]), 64)
+		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+			continue
+		}
+		result = append(result, OptionQvixMin{Time: row[0], Qvix: value})
 	}
 
+	if len(result) == 0 {
+		return nil, fmt.Errorf("QVIX 分时响应没有有效数值")
+	}
 	return result, nil
 }
 
@@ -205,9 +212,10 @@ func IndexOption300indexQvix() ([]OptionQvixDaily, error) {
 	return fetchQvixDaily("300Index")
 }
 
-// IndexOption300indexMinQvix 中证300股指 期权波动率指数 QVIX 分时
+// IndexOption300indexMinQvix 中证300股指 期权波动率指数 QVIX 分时。
+// Deprecated: 数据源已停止计算此分时序列；历史日线接口仍可使用。
 func IndexOption300indexMinQvix() ([]OptionQvixMin, error) {
-	return fetchQvixMin("300Index")
+	return nil, fmt.Errorf("%s: %w", "300Index", ErrQVIXDiscontinued)
 }
 
 // IndexOption1000indexQvix 中证1000股指 期权波动率指数 QVIX
@@ -215,9 +223,10 @@ func IndexOption1000indexQvix() ([]OptionQvixDaily, error) {
 	return fetchQvixDaily("1000Index")
 }
 
-// IndexOption1000indexMinQvix 中证1000股指 期权波动率指数 QVIX 分时
+// IndexOption1000indexMinQvix 中证1000股指 期权波动率指数 QVIX 分时。
+// Deprecated: 数据源已停止计算此分时序列；历史日线接口仍可使用。
 func IndexOption1000indexMinQvix() ([]OptionQvixMin, error) {
-	return fetchQvixMin("1000Index")
+	return nil, fmt.Errorf("%s: %w", "1000Index", ErrQVIXDiscontinued)
 }
 
 // IndexOption50indexQvix 上证50股指 期权波动率指数 QVIX
@@ -225,7 +234,8 @@ func IndexOption50indexQvix() ([]OptionQvixDaily, error) {
 	return fetchQvixDaily("50Index")
 }
 
-// IndexOption50indexMinQvix 上证50股指 期权波动率指数 QVIX 分时
+// IndexOption50indexMinQvix 上证50股指 期权波动率指数 QVIX 分时。
+// Deprecated: 数据源已停止计算此分时序列；历史日线接口仍可使用。
 func IndexOption50indexMinQvix() ([]OptionQvixMin, error) {
-	return fetchQvixMin("50Index")
+	return nil, fmt.Errorf("%s: %w", "50Index", ErrQVIXDiscontinued)
 }
