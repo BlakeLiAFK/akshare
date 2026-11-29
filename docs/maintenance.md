@@ -15,4 +15,8 @@
 
 ## 并发使用
 
-请在启动并发请求之前设置全局代理和超时。运行中不要并发调用 `SetProxy`、`SetGlobalProxy`、`SetTimeout`，也不要替换或修改全局 `HTTPClient`。`WithProxy` 修改的是进程全局配置，不是某个 goroutine 的独立作用域。
+内置客户端的 `SetProxy`、`SetGlobalProxy` 和 `SetTimeout` 可与请求并发使用。调整配置后，新请求采用新配置，已开始的请求继续使用原设置。旧分页函数的超时只用于该次分页，不会重设全局超时。
+
+`WithProxy` 仍是进程全局的临时覆盖，不是 goroutine 隔离。并发任务需要不同配置时，使用 `utils.NewHTTPClient(utils.HTTPClientOptions{...})` 创建自己的客户端。返回的 Resty 客户端请在并发使用前配置完成。
+
+旧的 `utils.HTTPClient` 指针仅保留为启动时的自定义客户端入口。不要在请求进行时直接替换或修改它；全局配置函数不会改写自定义客户端。

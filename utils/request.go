@@ -5,9 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/http"
 	"strings"
-	"time"
 
 	"github.com/go-resty/resty/v2"
 	"github.com/tidwall/gjson"
@@ -15,39 +13,6 @@ import (
 
 // 默认User-Agent
 const DefaultUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-
-// HTTPClient 全局 HTTP 客户端
-var HTTPClient *resty.Client
-
-func init() {
-	HTTPClient = resty.New().
-		SetTimeout(30*time.Second).
-		SetRetryCount(3).
-		SetRetryWaitTime(1*time.Second).
-		SetRetryMaxWaitTime(10*time.Second).
-		SetHeader("User-Agent", DefaultUserAgent).
-		SetHeader("Accept", "application/json, text/plain, */*").
-		SetHeader("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
-
-	// 设置重试条件
-	HTTPClient.AddRetryCondition(func(r *resty.Response, err error) bool {
-		if err != nil {
-			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-				return false
-			}
-			return true
-		}
-		// 429 Too Many Requests 需要重试
-		if r.StatusCode() == http.StatusTooManyRequests {
-			return true
-		}
-		// 5xx 服务器错误需要重试
-		if r.StatusCode() >= 500 {
-			return true
-		}
-		return false
-	})
-}
 
 // ErrEndpointUnavailable indicates that this API has no verified live adapter.
 var ErrEndpointUnavailable = errors.New("此接口暂无可用的真实数据适配器")
@@ -79,7 +44,7 @@ func checkHTTPResponse(resp *resty.Response, err error) (*resty.Response, error)
 
 // Get 发起 GET 请求
 func Get(url string, params map[string]string) (*resty.Response, error) {
-	req := HTTPClient.R()
+	req := loadHTTPClient().R()
 	if params != nil {
 		req.SetQueryParams(params)
 	}
@@ -88,7 +53,7 @@ func Get(url string, params map[string]string) (*resty.Response, error) {
 
 // GetWithHeaders 发起带自定义请求头的 GET 请求
 func GetWithHeaders(url string, params, headers map[string]string) (*resty.Response, error) {
-	req := HTTPClient.R()
+	req := loadHTTPClient().R()
 	if params != nil {
 		req.SetQueryParams(params)
 	}
@@ -100,17 +65,17 @@ func GetWithHeaders(url string, params, headers map[string]string) (*resty.Respo
 
 // Post 发起 POST 请求
 func Post(url string, data interface{}) (*resty.Response, error) {
-	return checkHTTPResponse(HTTPClient.R().SetBody(data).Post(url))
+	return checkHTTPResponse(loadHTTPClient().R().SetBody(data).Post(url))
 }
 
 // PostForm 发起 POST 表单请求
 func PostForm(url string, data map[string]string) (*resty.Response, error) {
-	return checkHTTPResponse(HTTPClient.R().SetFormData(data).Post(url))
+	return checkHTTPResponse(loadHTTPClient().R().SetFormData(data).Post(url))
 }
 
 // PostWithHeaders 发起带自定义请求头的 POST 请求
 func PostWithHeaders(url string, data interface{}, headers map[string]string) (*resty.Response, error) {
-	req := HTTPClient.R().SetBody(data)
+	req := loadHTTPClient().R().SetBody(data)
 	if headers != nil {
 		req.SetHeaders(headers)
 	}
@@ -153,23 +118,9 @@ func GetHTML(url string, params map[string]string) (io.Reader, error) {
 	return strings.NewReader(resp.String()), nil
 }
 
-// SetProxy 设置代理
-func SetProxy(proxy string) {
-	if proxy == "" {
-		HTTPClient.RemoveProxy()
-	} else {
-		HTTPClient.SetProxy(proxy)
-	}
-}
-
-// SetTimeout 设置超时
-func SetTimeout(timeout time.Duration) {
-	HTTPClient.SetTimeout(timeout)
-}
-
 // GetWithContext 发起带 context 的 GET 请求
 func GetWithContext(ctx context.Context, url string, params map[string]string) (*resty.Response, error) {
-	req := HTTPClient.R().SetContext(ctx)
+	req := loadHTTPClient().R().SetContext(ctx)
 	if params != nil {
 		req.SetQueryParams(params)
 	}
@@ -178,12 +129,12 @@ func GetWithContext(ctx context.Context, url string, params map[string]string) (
 
 // PostWithContext 发起带 context 的 POST 请求
 func PostWithContext(ctx context.Context, url string, data interface{}) (*resty.Response, error) {
-	return checkHTTPResponse(HTTPClient.R().SetContext(ctx).SetBody(data).Post(url))
+	return checkHTTPResponse(loadHTTPClient().R().SetContext(ctx).SetBody(data).Post(url))
 }
 
 // PostJSONWithHeaders 发起带自定义请求头和查询参数的 POST JSON 请求
 func PostJSONWithHeaders(url string, params map[string]string, data interface{}, headers map[string]string) (*resty.Response, error) {
-	req := HTTPClient.R().
+	req := loadHTTPClient().R().
 		SetHeader("Content-Type", "application/json").
 		SetBody(data)
 
@@ -199,7 +150,7 @@ func PostJSONWithHeaders(url string, params map[string]string, data interface{},
 
 // PostFormWithHeaders 发起带自定义请求头的 POST 表单请求
 func PostFormWithHeaders(url string, formData map[string]string, headers map[string]string) (*resty.Response, error) {
-	req := HTTPClient.R().SetFormData(formData)
+	req := loadHTTPClient().R().SetFormData(formData)
 	if headers != nil {
 		req.SetHeaders(headers)
 	}
@@ -208,7 +159,7 @@ func PostFormWithHeaders(url string, formData map[string]string, headers map[str
 
 // PostFormWithParams 发起带查询参数、表单数据、请求头和多值字段的 POST 表单请求
 func PostFormWithParams(url string, params map[string]string, formData map[string]string, headers map[string]string, multiValueFields map[string][]string) (*resty.Response, error) {
-	req := HTTPClient.R()
+	req := loadHTTPClient().R()
 
 	if params != nil {
 		req.SetQueryParams(params)
@@ -241,7 +192,7 @@ func PostWithCninfoHeaders(url string, params map[string]string) (*resty.Respons
 		"User-Agent":      DefaultUserAgent,
 	}
 
-	req := HTTPClient.R().SetHeaders(headers)
+	req := loadHTTPClient().R().SetHeaders(headers)
 	if params != nil {
 		req.SetQueryParams(params)
 	}
@@ -255,7 +206,7 @@ func GetWithSSEHeaders(url string, params map[string]string) (*resty.Response, e
 		"User-Agent": DefaultUserAgent,
 	}
 
-	req := HTTPClient.R().SetHeaders(headers)
+	req := loadHTTPClient().R().SetHeaders(headers)
 	if params != nil {
 		req.SetQueryParams(params)
 	}
@@ -269,7 +220,7 @@ func GetWithSzseHeaders(url string, params map[string]string) (*resty.Response, 
 		"User-Agent": DefaultUserAgent,
 	}
 
-	req := HTTPClient.R().SetHeaders(headers)
+	req := loadHTTPClient().R().SetHeaders(headers)
 	if params != nil {
 		req.SetQueryParams(params)
 	}

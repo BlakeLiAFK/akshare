@@ -1,79 +1,60 @@
 package utils
 
-import (
-	"sync"
-)
+// Config is a view of the process-wide HTTP configuration. Its zero value is
+// usable and refers to the same settings as GetConfig.
+type Config struct{}
 
-// Config 全局配置（单例模式）
-type Config struct {
-	proxy string
-	mu    sync.RWMutex
-}
+var globalConfig Config
 
-var (
-	globalConfig *Config
-	once         sync.Once
-)
+// GetConfig returns the process-wide HTTP settings.
+func GetConfig() *Config { return &globalConfig }
 
-// GetConfig 获取全局配置实例
-func GetConfig() *Config {
-	once.Do(func() {
-		globalConfig = &Config{}
-	})
-	return globalConfig
-}
+// SetProxy changes the default proxy for new requests.
+func (*Config) SetProxy(proxy string) { SetProxy(proxy) }
 
-// SetProxy 设置代理
-func (c *Config) SetProxy(proxy string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.proxy = proxy
+// GetProxy returns the effective explicitly configured proxy, or an empty
+// string when no explicit proxy URL is active.
+func (*Config) GetProxy() string { return GetGlobalProxy() }
 
-	// 同步更新 HTTP 客户端代理
-	if proxy == "" {
-		HTTPClient.RemoveProxy()
-	} else {
-		HTTPClient.SetProxy(proxy)
-	}
-}
+// SetGlobalProxy changes the default proxy for new requests.
+func SetGlobalProxy(proxy string) { SetProxy(proxy) }
 
-// GetProxy 获取代理
-func (c *Config) GetProxy() string {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-	return c.proxy
-}
+// GetGlobalProxy returns the effective explicitly configured proxy.
+func GetGlobalProxy() string { return defaultHTTP.Load().proxy.value }
 
-// SetGlobalProxy 设置全局代理（快捷函数）
-func SetGlobalProxy(proxy string) {
-	GetConfig().SetProxy(proxy)
-}
+// ProxyScope represents a temporary process-wide proxy override.
+type ProxyScope struct{ policy proxyPolicy }
 
-// GetGlobalProxy 获取全局代理（快捷函数）
-func GetGlobalProxy() string {
-	return GetConfig().GetProxy()
-}
-
-// ProxyScope 代理作用域，用于临时切换代理
-type ProxyScope struct {
-	oldProxy string
-}
-
-// WithProxy 创建临时代理作用域
-// 用法:
-//
-//	scope := utils.WithProxy("http://127.0.0.1:7890")
-//	defer scope.Restore()
-//	// 在此作用域内使用临时代理
+// WithProxy temporarily overrides the global proxy for new requests.
+// This affects all goroutines. Use NewHTTPClient for request isolation.
+// An invalid proxy does not change the active configuration.
 func WithProxy(proxy string) *ProxyScope {
-	scope := &ProxyScope{
-		oldProxy: GetGlobalProxy(),
+	p, err := parseProxy(proxy)
+	scope := &ProxyScope{policy: p}
+	if err != nil {
+		return scope
 	}
-	SetGlobalProxy(proxy)
+	settings.Lock()
+	defer settings.Unlock()
+	settings.scopes = append(settings.scopes, scope)
+	publishHTTPSettings()
 	return scope
 }
 
-// Restore 恢复原代理设置
+// Restore removes this override. It is safe to call repeatedly or out of order.
 func (s *ProxyScope) Restore() {
-	SetGlobalProxy(s.oldProxy)
+	if s == nil {
+		return
+	}
+	settings.Lock()
+	defer settings.Unlock()
+	for i, scope := range settings.scopes {
+		if scope == s {
+			copy(settings.scopes[i:], settings.scopes[i+1:])
+			settings.scopes[len(settings.scopes)-1] = nil
+			settings.scopes = settings.scopes[:len(settings.scopes)-1]
+			publishHTTPSettings()
+			return
+		}
+	}
 }

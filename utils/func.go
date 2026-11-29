@@ -26,13 +26,10 @@ func FetchPaginatedData(url string, baseParams map[string]string, timeout int) (
 		params[k] = v
 	}
 
-	// 设置临时超时
-	oldTimeout := HTTPClient.GetClient().Timeout
-	HTTPClient.SetTimeout(time.Duration(timeout) * time.Second)
-	defer HTTPClient.SetTimeout(oldTimeout)
+	get := scopedGetter(time.Duration(timeout) * time.Second)
 
 	// 获取第一页数据
-	resp, err := Get(url, params)
+	resp, err := get(url, params)
 	if err != nil {
 		return nil, fmt.Errorf("请求第一页失败: %w", err)
 	}
@@ -59,7 +56,7 @@ func FetchPaginatedData(url string, baseParams map[string]string, timeout int) (
 		// 添加随机延迟避免请求过于频繁
 		time.Sleep(time.Duration(500+rand.Intn(1000)) * time.Millisecond)
 
-		resp, err := Get(url, params)
+		resp, err := get(url, params)
 		if err != nil {
 			continue // 跳过失败的页面
 		}
@@ -88,12 +85,10 @@ func FetchPaginatedDataWithCallback(
 		params[k] = v
 	}
 
-	oldTimeout := HTTPClient.GetClient().Timeout
-	HTTPClient.SetTimeout(time.Duration(timeout) * time.Second)
-	defer HTTPClient.SetTimeout(oldTimeout)
+	get := scopedGetter(time.Duration(timeout) * time.Second)
 
 	// 获取第一页
-	resp, err := Get(url, params)
+	resp, err := get(url, params)
 	if err != nil {
 		return fmt.Errorf("请求第一页失败: %w", err)
 	}
@@ -119,7 +114,7 @@ func FetchPaginatedDataWithCallback(
 		params["pn"] = fmt.Sprintf("%d", page)
 		time.Sleep(time.Duration(500+rand.Intn(1000)) * time.Millisecond)
 
-		resp, err := Get(url, params)
+		resp, err := get(url, params)
 		if err != nil {
 			continue
 		}
