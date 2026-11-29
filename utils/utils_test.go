@@ -141,6 +141,10 @@ func TestFilter(t *testing.T) {
 
 // TestToken 测试 Token 管理
 func TestToken(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("home", home)
 	// 先删除可能存在的 token
 	_ = DeleteToken()
 

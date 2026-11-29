@@ -1,6 +1,6 @@
 # AKShare - Go
 
-[![Go Version](https://img.shields.io/badge/Go-1.21%2B-blue)](https://go.dev/)
+[![Go Version](https://img.shields.io/badge/Go-1.24%2B-blue)](https://go.dev/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/BlakeLiAFK/akshare.svg)](https://pkg.go.dev/github.com/BlakeLiAFK/akshare)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/BlakeLiAFK/akshare/blob/master/LICENSE)
 [![akshare](https://img.shields.io/badge/Data%20Science-AKShare-green)](https://github.com/akfamily/akshare)
@@ -18,7 +18,7 @@
 
 ### 要求
 
-- Go 1.21 或更高版本
+- Go 1.24.0 或更高版本
 
 ### 使用 go get 安装
 
@@ -115,6 +115,13 @@ func main() {
 - **高性能**: Go 语言的高并发特性
 - **完整覆盖**: 对标 Python 版本的所有接口
 
+## 数据完整性与测试
+
+- 数据源出错时，接口不会用示例报价伪装成功。对支持明确空结果的接口，空切片与非空错误含义不同。全市场接口遇到中途缺页不返回部分行情。
+- 腾讯日线的成交量统一为股。已停止供应的三条股指期权 QVIX 分时序列保留公开函数名，但返回 `index.ErrQVIXDiscontinued`；对应日线不受影响。
+- 旧版本中只有模板、没有真实解析器的 API（见 [维护说明](docs/maintenance.md)）返回 `utils.ErrEndpointUnavailable`，不应将其用于真实数据采集。
+- 离线回归：`go test ./... -run '^TestMaintenance' -count=1`。旧集成测试会访问第三方数据源，请按包按需运行，避免在多个进程中同时扫描全市场。
+
 ## 数据源
 
 主要数据来源：
@@ -154,7 +161,7 @@ func main() {
 
 ## 许可证
 
-[MIT License](LICENSE)
+[MIT License](LICENSE)。移植代码保留 AKFamily 的 MIT 声明。第三方数据和附带资源不因代码采用 MIT 而自动获得再分发许可。
 
 ## 致谢
 
